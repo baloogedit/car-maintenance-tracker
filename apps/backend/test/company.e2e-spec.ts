@@ -150,7 +150,7 @@ describe('Companies (e2e)', () => {
       const company = await http()
         .post(`${API}/vehicles`)
         .set(bearer(member.accessToken))
-        .send({make: 'Ford', model: 'Transit', year: 2020})
+        .send({make: 'Ford', currentMileage: 5000, model: 'Transit', year: 2020})
         .expect(201);
       companyVehicleId = (company.body as VehicleBody).id;
       expect((company.body as VehicleBody).companyId).toBe(companyId);
@@ -158,7 +158,13 @@ describe('Companies (e2e)', () => {
       const own = await http()
         .post(`${API}/vehicles`)
         .set(bearer(member.accessToken))
-        .send({make: 'Opel', model: 'Astra', year: 2012, isCompanyVehicle: false})
+        .send({
+          make: 'Opel',
+          currentMileage: 10000,
+          model: 'Astra',
+          year: 2012,
+          isCompanyVehicle: false,
+        })
         .expect(201);
       privateVehicleId = (own.body as VehicleBody).id;
       expect((own.body as VehicleBody).companyId).toBeNull();
