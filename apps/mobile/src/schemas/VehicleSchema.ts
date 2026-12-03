@@ -22,11 +22,13 @@ export const VehicleSchema = z.object({
     .min(1, M.required)
     .transform(Number)
     .pipe(z.number(M.year).int(M.year).min(VEHICLE_MIN_YEAR, M.year).max(VEHICLE_MAX_YEAR, M.year)),
+  // kotelezo: erre epulnek majd a karbantartasi emlekeztetok
   currentMileage: z
     .string()
     .trim()
-    .transform((value) => (value ? Number(value) : undefined))
-    .pipe(z.number(M.mileage).int(M.mileage).min(0, M.mileage).optional()),
+    .min(1, M.required)
+    .transform(Number)
+    .pipe(z.number(M.mileage).int(M.mileage).min(0, M.mileage)),
   licensePlate: optionalText(LICENSE_PLATE_MAX_LENGTH).transform((v) => v?.toUpperCase()),
   fuelType: z.enum(FUEL_TYPES),
   engineType: optionalText(VEHICLE_TEXT_MAX_LENGTH),
