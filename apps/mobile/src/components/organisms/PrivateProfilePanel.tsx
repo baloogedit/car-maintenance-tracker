@@ -33,7 +33,12 @@ export function PrivateProfilePanel() {
           {API_BASE_URL}
         </AppText>
       </Card>
-      <Button title="Kijelentkezés" variant="danger" onPress={logout} />
+      <Button
+        title="Kijelentkezés"
+        variant="danger"
+        icon={{ios: 'rectangle.portrait.and.arrow.right', android: 'logout', web: 'logout'}}
+        onPress={logout}
+      />
     </>
   );
 }
