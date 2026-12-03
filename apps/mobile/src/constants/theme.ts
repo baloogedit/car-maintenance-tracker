@@ -9,6 +9,7 @@ export const Colors = {
     background: slate[50],
     surface: '#ffffff',
     surfaceMuted: slate[100],
+    surfaceRaised: '#ffffff',
     line: slate[200],
     text: slate[900],
     textSecondary: slate[500],
@@ -26,6 +27,8 @@ export const Colors = {
     background: slate[950],
     surface: slate[900],
     surfaceMuted: slate[800],
+    // a sav (surfaceMuted) folott kiemelt elem, pl. a szegmensvalaszto kivalasztott fule
+    surfaceRaised: slate[700],
     line: slate[800],
     text: slate[50],
     textSecondary: slate[400],
