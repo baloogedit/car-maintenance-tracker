@@ -27,7 +27,7 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderRadius: Radius.medium,
     padding: Spacing.four,
-    gap: Spacing.two,
+    gap: Spacing.three,
   },
   pressed: {opacity: 0.7},
 });
