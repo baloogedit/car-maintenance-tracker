@@ -6,17 +6,27 @@ import {FormInput} from '@/components/forms/FormInput';
 import {useCreateCompanyForm} from '@/hooks/useCompanyForms';
 
 export function CreateCompanyForm() {
-  const {control, onSubmit, isSubmitting, serverError} = useCreateCompanyForm();
+  const {control, setFocus, onSubmit, isSubmitting, serverError} = useCreateCompanyForm();
   return (
     <Card>
       <AppText variant="subtitle">Új cég létrehozása</AppText>
-      <FormInput control={control} name="name" label="Cégnév" placeholder="Gyors Futár Bt." />
+      <FormInput
+        control={control}
+        name="name"
+        label="Cégnév"
+        placeholder="pl. Gyors Futár Bt."
+        returnKeyType="next"
+        submitBehavior="submit"
+        onSubmitEditing={() => setFocus('taxId')}
+      />
       <FormInput
         control={control}
         name="taxId"
         label="Adószám (nem kötelező)"
-        placeholder="RO12345678"
+        placeholder="pl. RO12345678"
         autoCapitalize="characters"
+        returnKeyType="go"
+        onSubmitEditing={onSubmit}
       />
       <ErrorText message={serverError} />
       <Button

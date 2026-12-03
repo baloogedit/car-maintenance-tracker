@@ -12,6 +12,8 @@ import {useFormSubmit} from './useFormSubmit';
 export function useRegistrationForm() {
   const setSession = useAuthStore((state) => state.setSession);
   const form = useForm({
+    // elso hibajelzes a mezo elhagyasakor, utana mar gepeles kozben frissul
+    mode: 'onTouched',
     resolver: zodResolver(UserRegisterSchema),
     defaultValues: {firstName: '', lastName: '', email: '', password: ''},
   });
@@ -26,6 +28,7 @@ export function useRegistrationForm() {
 
   return {
     control: form.control,
+    setFocus: form.setFocus,
     isSubmitting: form.formState.isSubmitting,
     serverError,
     onSubmit: () => void form.handleSubmit(submit)(),

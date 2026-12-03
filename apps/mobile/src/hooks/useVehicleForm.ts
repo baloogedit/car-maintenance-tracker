@@ -18,6 +18,8 @@ export function useVehicleForm(vehicleId?: string) {
   const isEdit = !!vehicleId;
 
   const form = useForm({
+    // elso hibajelzes a mezo elhagyasakor, utana mar gepeles kozben frissul
+    mode: 'onTouched',
     resolver: zodResolver(VehicleSchema),
     defaultValues: {
       make: '',
@@ -71,6 +73,7 @@ export function useVehicleForm(vehicleId?: string) {
 
   return {
     control: form.control,
+    setFocus: form.setFocus,
     isEdit,
     // a kapcsolo csak uj jarmunel es csak ceges felhasznalonal latszik
     showCompanySwitch: !isEdit && !!user.companyId,

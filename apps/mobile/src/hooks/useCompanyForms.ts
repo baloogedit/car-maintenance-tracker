@@ -15,6 +15,8 @@ import {useFormSubmit} from './useFormSubmit';
 export function useCreateCompanyForm() {
   const setSession = useAuthStore((state) => state.setSession);
   const form = useForm({
+    // elso hibajelzes a mezo elhagyasakor, utana mar gepeles kozben frissul
+    mode: 'onTouched',
     resolver: zodResolver(CreateCompanySchema),
     defaultValues: {name: '', taxId: ''},
   });
@@ -27,6 +29,7 @@ export function useCreateCompanyForm() {
   const {serverError, submit} = useFormSubmit(action);
   return {
     control: form.control,
+    setFocus: form.setFocus,
     isSubmitting: form.formState.isSubmitting,
     serverError,
     onSubmit: () => void form.handleSubmit(submit)(),
@@ -37,6 +40,8 @@ export function useCreateCompanyForm() {
 export function useJoinCompanyForm() {
   const setSession = useAuthStore((state) => state.setSession);
   const form = useForm({
+    // elso hibajelzes a mezo elhagyasakor, utana mar gepeles kozben frissul
+    mode: 'onTouched',
     resolver: zodResolver(JoinCompanySchema),
     defaultValues: {joinCode: ''},
   });
@@ -49,6 +54,7 @@ export function useJoinCompanyForm() {
   const {serverError, submit} = useFormSubmit(action);
   return {
     control: form.control,
+    setFocus: form.setFocus,
     isSubmitting: form.formState.isSubmitting,
     serverError,
     onSubmit: () => void form.handleSubmit(submit)(),
