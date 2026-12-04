@@ -376,6 +376,7 @@ async function main() {
     unit: string;
     cost: number;
     fullTank: boolean;
+    fuelType: string;
   }[] = [];
   const insurances: {
     vehicleId: string;
@@ -459,10 +460,21 @@ async function main() {
       const km = Math.round(monthlyKm * (day === 0 ? 0 : randInt(35, 65) / 100));
       mileage += km;
       const isElectric = v.fuel === 'ELECTRIC';
+      // RON / liter vagy kWh
+      const UNIT_PRICE_RON: Record<string, number> = {
+        GASOLINE: 7.1,
+        DIESEL: 7.3,
+        LPG: 3.6,
+        ELECTRIC: 1.6,
+      };
+      // mit tankolt: a hibrid benzint, az LPG-s auto minden negyedik alkalommal benzint
+      const fuelType =
+        v.fuel === 'HYBRID' || (v.fuel === 'LPG' && fuelCount % 4 === 3) ? 'GASOLINE' : v.fuel;
       const quantity = isElectric ? randInt(30, 70) : randInt(28, 62) + randInt(0, 99) / 100;
-      const unitPrice = isElectric ? 1.6 : v.fuel === 'LPG' ? 3.6 : v.fuel === 'DIESEL' ? 7.3 : 7.1; // RON / l vagy kWh
+      const unitPrice = UNIT_PRICE_RON[fuelType];
       fuelLogs.push({
         vehicleId,
+        fuelType,
         createdByUserId: author(fuelCount++),
         date: addDays(historyStart, day),
         mileage,

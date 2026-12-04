@@ -1,6 +1,7 @@
+import 'dotenv/config';
+
 import {PrismaClient} from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
-import 'dotenv/config';
 
 const prisma = new PrismaClient();
 
@@ -106,6 +107,7 @@ async function main() {
         mileage: 180500,
         quantity: 45.2,
         cost: 329.96,
+        fuelType: 'DIESEL',
       },
       {
         vehicleId: golf.id,
@@ -114,6 +116,7 @@ async function main() {
         mileage: 181300,
         quantity: 38.7,
         cost: 282.51,
+        fuelType: 'DIESEL',
       },
     ],
   });
