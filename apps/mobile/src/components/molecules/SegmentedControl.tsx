@@ -31,7 +31,7 @@ export function SegmentedControl<T extends string>({
             accessibilityRole="tab"
             accessibilityState={{selected}}
             onPress={() => onChange(option.value)}
-            style={[styles.segment, selected && {backgroundColor: theme.surface}]}
+            style={[styles.segment, selected && {backgroundColor: theme.surfaceRaised}]}
           >
             <Text
               style={[styles.label, {color: selected ? theme.primaryText : theme.textSecondary}]}

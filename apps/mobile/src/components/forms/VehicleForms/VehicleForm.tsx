@@ -10,22 +10,41 @@ import {Spacing} from '@/constants/theme';
 import {VIN_LENGTH} from '@/constants/validation.constants';
 import {useVehicleForm} from '@/hooks/useVehicleForm';
 
+// A "Kovetkezo" gomb a billentyuzeten a kovetkezo mezore ugrik, a billentyuzet nyitva marad.
+const NEXT = {returnKeyType: 'next', submitBehavior: 'submit'} as const;
+
 export function VehicleForm({vehicleId}: {vehicleId?: string}) {
-  const {control, onSubmit, isSubmitting, serverError, showCompanySwitch} =
+  const {control, setFocus, onSubmit, isSubmitting, serverError, showCompanySwitch} =
     useVehicleForm(vehicleId);
 
   return (
     <>
-      <FormInput control={control} name="make" label="Márka" placeholder="Volkswagen" />
-      <FormInput control={control} name="model" label="Modell" placeholder="Golf" />
+      <FormInput
+        control={control}
+        name="make"
+        label="Márka"
+        placeholder="pl. Volkswagen"
+        {...NEXT}
+        onSubmitEditing={() => setFocus('model')}
+      />
+      <FormInput
+        control={control}
+        name="model"
+        label="Modell"
+        placeholder="pl. Golf"
+        {...NEXT}
+        onSubmitEditing={() => setFocus('year')}
+      />
       <View style={styles.row}>
         <View style={styles.flex}>
           <FormInput
             control={control}
             name="year"
             label="Évjárat"
-            placeholder="2016"
+            placeholder="pl. 2016"
             keyboardType="number-pad"
+            {...NEXT}
+            onSubmitEditing={() => setFocus('currentMileage')}
           />
         </View>
         <View style={styles.flex}>
@@ -33,17 +52,21 @@ export function VehicleForm({vehicleId}: {vehicleId?: string}) {
             control={control}
             name="currentMileage"
             label="Km-óra állás"
-            placeholder="182000"
+            placeholder="pl. 182000"
             keyboardType="number-pad"
+            {...NEXT}
+            onSubmitEditing={() => setFocus('licensePlate')}
           />
         </View>
       </View>
       <FormInput
         control={control}
         name="licensePlate"
-        label="Rendszám"
-        placeholder="B-123-ABC"
+        label="Rendszám (nem kötelező)"
+        placeholder="pl. B-123-ABC"
         autoCapitalize="characters"
+        {...NEXT}
+        onSubmitEditing={() => setFocus('engineType')}
       />
       <FormChoiceChips
         control={control}
@@ -55,14 +78,18 @@ export function VehicleForm({vehicleId}: {vehicleId?: string}) {
         control={control}
         name="engineType"
         label="Motor (nem kötelező)"
-        placeholder="1.6 TDI"
+        placeholder="pl. 1.6 TDI"
+        {...NEXT}
+        onSubmitEditing={() => setFocus('vin')}
       />
       <FormInput
         control={control}
         name="vin"
         label="Alvázszám / VIN (nem kötelező)"
+        placeholder={`${VIN_LENGTH} karakter`}
         autoCapitalize="characters"
         maxLength={VIN_LENGTH}
+        returnKeyType="done"
       />
       {showCompanySwitch ? (
         <FormSwitch

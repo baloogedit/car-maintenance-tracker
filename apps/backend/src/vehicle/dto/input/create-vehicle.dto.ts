@@ -74,8 +74,9 @@ export class CreateVehicleDto {
   @IsEnum(FuelType)
   fuelType?: FuelType;
 
-  @ApiPropertyOptional({example: 182000})
-  @IsOptional()
+  // kotelezo, mint a mobil urlapon (erre epulnek a karbantartasi emlekeztetok);
+  // modositasnal az UpdateVehicleDto (PartialType) miatt tovabbra is opcionalis
+  @ApiProperty({example: 182000})
   @IsInt()
   @Min(0)
   currentMileage?: number;

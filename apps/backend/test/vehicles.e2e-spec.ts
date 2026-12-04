@@ -32,7 +32,14 @@ describe('Vehicles (e2e)', () => {
     const created = await request(app.getHttpServer())
       .post(`${API}/vehicles`)
       .set(auth)
-      .send({id, make: 'Dacia', model: 'Logan', year: 2015, fuelType: 'LPG'})
+      .send({
+        id,
+        make: 'Dacia',
+        currentMileage: 120000,
+        model: 'Logan',
+        year: 2015,
+        fuelType: 'LPG',
+      })
       .expect(201);
     const vehicle = created.body as VehicleBody;
     expect(vehicle.id).toBe(id);
@@ -61,16 +68,16 @@ describe('Vehicles (e2e)', () => {
     const auth = bearer(accessToken);
     const vin = `E2E${Date.now()}`.padEnd(17, '0').slice(0, 17);
     for (const body of [
-      {make: 'Skoda', model: 'Fabia', year: 2010},
-      {make: 'Skoda', model: 'Octavia', year: 2011},
-      {make: 'Skoda', model: 'Superb', year: 2012, vin},
+      {make: 'Skoda', currentMileage: 0, model: 'Fabia', year: 2010},
+      {make: 'Skoda', currentMileage: 0, model: 'Octavia', year: 2011},
+      {make: 'Skoda', currentMileage: 0, model: 'Superb', year: 2012, vin},
     ]) {
       await request(app.getHttpServer()).post(`${API}/vehicles`).set(auth).send(body).expect(201);
     }
     await request(app.getHttpServer())
       .post(`${API}/vehicles`)
       .set(auth)
-      .send({make: 'Skoda', model: 'Kodiaq', year: 2020, vin})
+      .send({make: 'Skoda', model: 'Kodiaq', year: 2020, currentMileage: 2000, vin})
       .expect(409);
   });
 

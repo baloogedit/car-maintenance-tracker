@@ -4,7 +4,7 @@ import {FormInput} from '@/components/forms/FormInput';
 import {useLoginForm} from '@/hooks/useLoginForm';
 
 export function UserLoginForm() {
-  const {control, onSubmit, isSubmitting, serverError} = useLoginForm();
+  const {control, setFocus, onSubmit, isSubmitting, serverError} = useLoginForm();
   return (
     <>
       <FormInput
@@ -15,6 +15,9 @@ export function UserLoginForm() {
         autoCapitalize="none"
         autoComplete="email"
         keyboardType="email-address"
+        returnKeyType="next"
+        submitBehavior="submit"
+        onSubmitEditing={() => setFocus('password')}
       />
       <FormInput
         control={control}
@@ -22,6 +25,7 @@ export function UserLoginForm() {
         label="Jelszó"
         secureTextEntry
         autoComplete="password"
+        returnKeyType="go"
         onSubmitEditing={onSubmit}
       />
       <ErrorText message={serverError} />

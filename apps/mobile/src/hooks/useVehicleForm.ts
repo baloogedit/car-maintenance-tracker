@@ -1,6 +1,6 @@
 import {zodResolver} from '@hookform/resolvers/zod';
-import {router} from 'expo-router';
-import {useCallback, useEffect} from 'react';
+import {router, usePreventRemove} from 'expo-router';
+import {useCallback, useEffect, useRef} from 'react';
 import {useForm} from 'react-hook-form';
 
 import {createVehicle, getVehicle, updateVehicle} from '@/db/repositories/vehicleRepository';
@@ -8,6 +8,7 @@ import {VehicleSchema} from '@/schemas/VehicleSchema';
 import {useCurrentUser} from '@/store/useAuthStore';
 import {notifyLocalChange} from '@/sync/syncEngine';
 import type {FuelType, VehicleInput} from '@/types/vehicle.types';
+import {confirmAction} from '@/utils/confirm';
 
 import {useFormSubmit} from './useFormSubmit';
 
@@ -18,6 +19,8 @@ export function useVehicleForm(vehicleId?: string) {
   const isEdit = !!vehicleId;
 
   const form = useForm({
+    // elso hibajelzes a mezo elhagyasakor, utana mar gepeles kozben frissul
+    mode: 'onTouched',
     resolver: zodResolver(VehicleSchema),
     defaultValues: {
       make: '',
@@ -32,6 +35,25 @@ export function useVehicleForm(vehicleId?: string) {
     },
   });
   const {reset} = form;
+
+  // Vissza gomb / csuszas / Android vissza: ha az urlap modositva van, megerositest kerunk.
+  // A sikeres mentes utan (saved) mar nem kerdez, mert az router.back() is "elhagyas".
+  const saved = useRef(false);
+  usePreventRemove(form.formState.isDirty, ({repeat}) => {
+    if (saved.current) {
+      repeat();
+      return;
+    }
+    void confirmAction(
+      'Elveted a változtatásokat?',
+      'A nem mentett adatok elvesznek.',
+      'Elvetés',
+    ).then((ok) => {
+      if (ok) {
+        repeat();
+      }
+    });
+  });
 
   // Szerkeszteskor a meglevo adatokkal toltjuk ki az urlapot.
   useEffect(() => {
@@ -63,6 +85,7 @@ export function useVehicleForm(vehicleId?: string) {
         await createVehicle(input, user);
       }
       notifyLocalChange();
+      saved.current = true;
       router.back();
     },
     [vehicleId, user],
@@ -71,6 +94,7 @@ export function useVehicleForm(vehicleId?: string) {
 
   return {
     control: form.control,
+    setFocus: form.setFocus,
     isEdit,
     // a kapcsolo csak uj jarmunel es csak ceges felhasznalonal latszik
     showCompanySwitch: !isEdit && !!user.companyId,

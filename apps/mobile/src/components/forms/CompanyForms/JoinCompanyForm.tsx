@@ -17,6 +17,8 @@ export function JoinCompanyForm() {
         placeholder="az admintól kapott kód"
         autoCapitalize="none"
         autoCorrect={false}
+        returnKeyType="go"
+        onSubmitEditing={onSubmit}
       />
       <ErrorText message={serverError} />
       <Button title="Csatlakozás" onPress={onSubmit} loading={isSubmitting} />

@@ -1,7 +1,10 @@
 // A backend DTO-k korlatai (apps/backend/src/shared/constants), hogy a hibat
 // mar a telefonon jelezzuk, ne csak a szerver 400-as valaszaban.
+
+// csak hossz, nincs kotelezo nagybetu/szam (NIST SP 800-63B); a gyakori jelszavakat a backend utasitja el
 export const PASSWORD_MIN_LENGTH = 8;
-export const PASSWORD_MAX_LENGTH = 128;
+// a bcrypt csak az elso 72 bajtot hasznalja (ekezetes betu = 2 bajt)
+export const PASSWORD_MAX_BYTES = 72;
 export const VEHICLE_MIN_YEAR = 1900;
 export const VEHICLE_MAX_YEAR = 2100;
 export const VIN_LENGTH = 17;

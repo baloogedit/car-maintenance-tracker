@@ -13,7 +13,14 @@ import {SEED_USERS, uniqueTestEmail} from './utils/test-users';
 const DEVICE = 'e2e-eszkoz-A';
 
 function vehicleData(overrides: Record<string, unknown> = {}) {
-  return {make: 'Dacia', model: 'Logan', year: 2015, fuelType: 'LPG', ...overrides};
+  return {
+    make: 'Dacia',
+    currentMileage: 120000,
+    model: 'Logan',
+    year: 2015,
+    fuelType: 'LPG',
+    ...overrides,
+  };
 }
 
 describe('Sync (e2e)', () => {

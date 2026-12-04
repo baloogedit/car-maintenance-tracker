@@ -4,7 +4,7 @@ import {TextField, type TextFieldProps} from '@/components/molecules/TextField';
 
 interface FormInputProps<T extends FieldValues, TOut extends FieldValues = T> extends Omit<
   TextFieldProps,
-  'value' | 'error'
+  'value' | 'error' | 'ref'
 > {
   // a harmadik tipusparameter a zod altal atalakitott (bekuldott) ertekek tipusa
   control: Control<T, unknown, TOut>;
@@ -12,6 +12,7 @@ interface FormInputProps<T extends FieldValues, TOut extends FieldValues = T> ex
 }
 
 // TextField a react-hook-form-hoz kotve: az erteket es a hibat a form kezeli.
+// A ref-et is atadjuk, igy a form setFocus('mezo') hivasa a mezore teszi a kurzort.
 export function FormInput<T extends FieldValues, TOut extends FieldValues = T>({
   control,
   name,
@@ -21,9 +22,10 @@ export function FormInput<T extends FieldValues, TOut extends FieldValues = T>({
     <Controller
       control={control}
       name={name}
-      render={({field: {value, onChange, onBlur}, fieldState: {error}}) => (
+      render={({field: {value, onChange, onBlur, ref}, fieldState: {error}}) => (
         <TextField
           {...fieldProps}
+          ref={ref}
           value={value as string}
           onChangeText={onChange}
           onBlur={onBlur}

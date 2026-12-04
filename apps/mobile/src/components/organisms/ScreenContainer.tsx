@@ -1,5 +1,6 @@
-import type {ReactNode} from 'react';
-import {RefreshControl, ScrollView, StyleSheet, View} from 'react-native';
+import {HeaderHeightContext} from 'expo-router/react-navigation';
+import {type ReactNode, useContext} from 'react';
+import {KeyboardAvoidingView, RefreshControl, ScrollView, StyleSheet, View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 
 import {AppText} from '@/components/atoms/AppText';
@@ -17,6 +18,8 @@ interface ScreenContainerProps {
 }
 
 // Gorgetheto kepernyo-keret egyseges hatterrel es margoval; lehuzasra frissit.
+// A KeyboardAvoidingView a billentyuzet magassagaval osszehuzza a gorgetheto reszt,
+// igy az also mezok (pl. VIN) nem kerulnek a billentyuzet ala (edge-to-edge Androidon sem).
 export function ScreenContainer({
   children,
   title,
@@ -26,38 +29,47 @@ export function ScreenContainer({
 }: ScreenContainerProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  // a navigacios fejlec magassaga (fulek alatt 0): ennyivel lejjebb kezdodik a kepernyo
+  const headerHeight = useContext(HeaderHeightContext) ?? 0;
   return (
-    <ScrollView
-      style={{backgroundColor: theme.background}}
-      contentContainerStyle={[
-        styles.content,
-        title ? {paddingTop: insets.top + Spacing.four} : undefined,
-      ]}
-      contentInsetAdjustmentBehavior={title ? 'never' : 'automatic'}
-      keyboardShouldPersistTaps="handled"
-      refreshControl={
-        onRefresh ? (
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={onRefresh}
-            tintColor={theme.primary}
-            colors={[theme.primary]}
-          />
-        ) : undefined
-      }
+    <KeyboardAvoidingView
+      style={[styles.flex, {backgroundColor: theme.background}]}
+      behavior="padding"
+      keyboardVerticalOffset={headerHeight}
     >
-      {title ? (
-        <View style={styles.header}>
-          <AppText variant="title">{title}</AppText>
-          {headerRight}
-        </View>
-      ) : null}
-      {children}
-    </ScrollView>
+      <ScrollView
+        style={{backgroundColor: theme.background}}
+        contentContainerStyle={[
+          styles.content,
+          title ? {paddingTop: insets.top + Spacing.four} : undefined,
+        ]}
+        contentInsetAdjustmentBehavior={title ? 'never' : 'automatic'}
+        keyboardShouldPersistTaps="handled"
+        refreshControl={
+          onRefresh ? (
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              tintColor={theme.primary}
+              colors={[theme.primary]}
+            />
+          ) : undefined
+        }
+      >
+        {title ? (
+          <View style={styles.header}>
+            <AppText variant="title">{title}</AppText>
+            {headerRight}
+          </View>
+        ) : null}
+        {children}
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
+  flex: {flex: 1},
   content: {padding: Spacing.four, gap: Spacing.four, paddingBottom: Spacing.six},
   header: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between'},
 });

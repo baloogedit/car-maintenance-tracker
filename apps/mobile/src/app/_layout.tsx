@@ -1,6 +1,7 @@
 import {Stack} from 'expo-router';
 import {ActivityIndicator, StyleSheet, View} from 'react-native';
 
+import {ConfirmDialog} from '@/components/organisms/ConfirmDialog';
 import {useTheme} from '@/hooks/useTheme';
 import {useAuthStore} from '@/store/useAuthStore';
 import {AppThemeProvider} from '@/utils/AppThemeProvider';
@@ -13,6 +14,7 @@ export default function RootLayout() {
     <AppThemeProvider>
       <AuthInitializer />
       <RootNavigator />
+      <ConfirmDialog />
     </AppThemeProvider>
   );
 }

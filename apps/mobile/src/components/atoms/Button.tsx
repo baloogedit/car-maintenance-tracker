@@ -1,7 +1,9 @@
-import {ActivityIndicator, Pressable, StyleSheet, Text} from 'react-native';
+import {ActivityIndicator, Pressable, StyleSheet, Text, View} from 'react-native';
 
 import {Radius, Spacing} from '@/constants/theme';
 import {useTheme} from '@/hooks/useTheme';
+
+import {Icon, type IconName} from './Icon';
 
 type Variant = 'primary' | 'secondary' | 'danger';
 
@@ -11,6 +13,8 @@ interface ButtonProps {
   variant?: Variant;
   loading?: boolean;
   disabled?: boolean;
+  // opcionalis ikon a felirat elott (pl. kijelentkezes)
+  icon?: IconName;
 }
 
 export function Button({
@@ -19,6 +23,7 @@ export function Button({
   variant = 'primary',
   loading = false,
   disabled = false,
+  icon,
 }: ButtonProps) {
   const theme = useTheme();
   // primary = emerald, secondary = sky, danger = piros keret
@@ -47,7 +52,10 @@ export function Button({
       {loading ? (
         <ActivityIndicator color={colors.text} />
       ) : (
-        <Text style={[styles.text, {color: colors.text}]}>{title}</Text>
+        <View style={styles.content}>
+          {icon ? <Icon name={icon} color={colors.text} size={20} /> : null}
+          <Text style={[styles.text, {color: colors.text}]}>{title}</Text>
+        </View>
       )}
     </Pressable>
   );
@@ -62,6 +70,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: Spacing.four,
   },
+  content: {flexDirection: 'row', alignItems: 'center', gap: Spacing.two},
   text: {fontSize: 16, fontWeight: '600'},
   dimmed: {opacity: 0.6},
 });

@@ -39,6 +39,17 @@ describe('Auth (e2e)', () => {
       .expect(409);
   });
 
+  it('jelszoszabaly: rovid -> 400, gyakori -> 400, csak hossz kell (nincs nagybetu/szam)', async () => {
+    const send = (password: string) =>
+      request(app.getHttpServer())
+        .post(`${API}/auth/register`)
+        .send({email: uniqueTestEmail('jelszo'), password, firstName: 'Teszt'});
+    await send('rovid').expect(400);
+    await send('Jelszo1234').expect(400);
+    // 40 ekezetes betu = 80 bajt, a bcrypt csak 72 bajtig szamol
+    await send('áé'.repeat(20)).expect(400);
+  });
+
   it('hibas jelszo 401, token nelkul 401, ervenytelen body 400', async () => {
     await request(app.getHttpServer())
       .post(`${API}/auth/login`)

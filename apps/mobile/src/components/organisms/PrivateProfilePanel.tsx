@@ -27,13 +27,21 @@ export function PrivateProfilePanel() {
       <Card>
         <ThemeSelector />
       </Card>
-      <Card>
-        <Label>Szerver</Label>
-        <AppText variant="muted" selectable>
-          {API_BASE_URL}
-        </AppText>
-      </Card>
-      <Button title="Kijelentkezés" variant="danger" onPress={logout} />
+      {/* fejlesztoi info: csak dev buildben latszik, a felhasznalonak nem mond semmit */}
+      {__DEV__ ? (
+        <Card>
+          <Label>Szerver</Label>
+          <AppText variant="muted" selectable>
+            {API_BASE_URL}
+          </AppText>
+        </Card>
+      ) : null}
+      <Button
+        title="Kijelentkezés"
+        variant="danger"
+        icon={{ios: 'rectangle.portrait.and.arrow.right', android: 'logout', web: 'logout'}}
+        onPress={logout}
+      />
     </>
   );
 }

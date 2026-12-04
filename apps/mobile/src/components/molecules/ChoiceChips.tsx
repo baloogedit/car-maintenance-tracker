@@ -21,7 +21,7 @@ export function ChoiceChips<T extends string>({
   const theme = useTheme();
   return (
     <View style={styles.wrapper}>
-      <Label>{label}</Label>
+      <Label variant="field">{label}</Label>
       <View style={styles.row}>
         {options.map((option) => {
           const selected = option.value === value;
