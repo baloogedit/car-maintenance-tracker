@@ -71,7 +71,8 @@ src/
 9. **Színek csak a témából.** Komponensben nincs beégetett szín: `useTheme()` és a `constants/theme.ts` (emerald = elsődleges, sky = másodlagos, slate = semleges). Világos és sötét témában is ellenőrizni kell.
 10. **Szöveg a felületen magyarul, ékezettel.** Kommentek magyarul, ékezet nélkül, és arról szólnak, _miért_ van valami így.
 11. **Natív csomag** csak `npx expo install <csomag>`-gal kerülhet be (az SDK-hoz illő verziót választja). Natív csomag után új dev client build kell (`eas build --profile development --platform android`); sima JS-változásnál nem.
-12. **Formázás és importsorrend:** a Prettier és az ESLint dönt. Commit előtt a gyökérből `npm run lint`, `npm run typecheck`, `npm run format:check`.
+12. **Megerősítés saját ablakkal.** Törlés, kilépés vagy mentetlen űrlap elhagyása előtt a `confirmAction(cím, üzenet, gomb)` (`utils/confirm.ts`) kérdez, ami a `ConfirmDialog`-ot nyitja (`components/organisms/ConfirmDialog.tsx` + `store/useConfirmStore.ts`, a gyökér `_layout`-ban egyszer kirajzolva). `Alert.alert` csak a `showError`-ban marad. Módosított űrlapnál a hook `usePreventRemove`-val kér megerősítést (a `useVehicleForm.ts` a minta).
+13. **Formázás és importsorrend:** a Prettier és az ESLint dönt. Commit előtt a gyökérből `npm run lint`, `npm run typecheck`, `npm run format:check`.
 
 ## Új képernyő hozzáadása
 

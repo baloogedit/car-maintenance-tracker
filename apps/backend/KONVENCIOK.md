@@ -11,7 +11,7 @@ src/
 ├── main.ts                      indítás (csak a shared/bootstrap függvényeit hívja)
 ├── app.module.ts                a modulfa gyökere: itt veszünk fel minden feature modult
 ├── auth/                        belépés: dto/input, dto/output, mapper/, token/
-├── company/                     cégek: létrehozás, csatlakozás kóddal
+├── company/                     cégek: létrehozás, csatlakozás kóddal; membership/: kilépés, tagok kezelése
 ├── health/                      GET /health
 ├── vehicle/                     járművek: dto/input, dto/output, mapper/, deletion/
 ├── sync/                        offline szinkron: push/, pull/, handlers/ (táblánként egy handler)
