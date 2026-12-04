@@ -9,3 +9,6 @@ export const optionalText = (maxLength = 100) =>
     .trim()
     .max(maxLength, M.tooLong)
     .transform((value) => value || undefined);
+
+// A szoveg hossza UTF-8 bajtban (az ekezetes betu 2 bajt), ahogy a backend is szamolja.
+export const utf8Length = (value: string) => new TextEncoder().encode(value).length;
