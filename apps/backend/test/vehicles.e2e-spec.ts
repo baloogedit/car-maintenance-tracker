@@ -77,7 +77,7 @@ describe('Vehicles (e2e)', () => {
     await request(app.getHttpServer())
       .post(`${API}/vehicles`)
       .set(auth)
-      .send({make: 'Skoda', model: 'Kodiaq', year: 2020, vin})
+      .send({make: 'Skoda', model: 'Kodiaq', year: 2020, currentMileage: 2000, vin})
       .expect(409);
   });
 
