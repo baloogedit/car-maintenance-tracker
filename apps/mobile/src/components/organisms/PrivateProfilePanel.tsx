@@ -27,12 +27,15 @@ export function PrivateProfilePanel() {
       <Card>
         <ThemeSelector />
       </Card>
-      <Card>
-        <Label>Szerver</Label>
-        <AppText variant="muted" selectable>
-          {API_BASE_URL}
-        </AppText>
-      </Card>
+      {/* fejlesztoi info: csak dev buildben latszik, a felhasznalonak nem mond semmit */}
+      {__DEV__ ? (
+        <Card>
+          <Label>Szerver</Label>
+          <AppText variant="muted" selectable>
+            {API_BASE_URL}
+          </AppText>
+        </Card>
+      ) : null}
       <Button
         title="Kijelentkezés"
         variant="danger"

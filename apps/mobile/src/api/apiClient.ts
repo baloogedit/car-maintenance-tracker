@@ -61,7 +61,11 @@ async function send(path: string, {method = 'GET', body, auth = true}: RequestOp
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
-    throw new ApiError(0, `A szerver nem érhető el (${API_BASE_URL}).`);
+    // a cim csak fejleszteskor segit (pl. rossz IP), a felhasznalonak nem mond semmit
+    throw new ApiError(
+      0,
+      __DEV__ ? `A szerver nem érhető el (${API_BASE_URL}).` : 'A szerver nem érhető el.',
+    );
   }
 }
 
