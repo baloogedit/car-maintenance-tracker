@@ -2,6 +2,11 @@ import {ApiError} from '@/api/apiClient';
 import {syncApi} from '@/api/syncApi';
 import {getDb, writeTransaction} from '@/db/database';
 import {
+  applyServerFuelLog,
+  clearSyncedFuelLogs,
+  markFuelLogSynced,
+} from '@/db/repositories/fuelLogRepository';
+import {
   countByStatus,
   markFailed,
   type OutboxEntry,
@@ -32,12 +37,14 @@ const LOCAL_WRITE_DEBOUNCE_MS = 3000;
 // szinkronizaltnak egy sort. Uj entitas (pl. FuelLog) = uj sor ezekben a tablakban.
 const APPLY_SERVER_ROW: Record<SyncEntity, typeof applyServerVehicle> = {
   Vehicle: applyServerVehicle,
+  FuelLog: applyServerFuelLog,
 };
 const MARK_SYNCED: Record<SyncEntity, typeof markVehicleSynced> = {
   Vehicle: markVehicleSynced,
+  FuelLog: markFuelLogSynced,
 };
 // a szulo elobb menjen fel, mint a gyerek (Vehicle -> FuelLog -> ...)
-const ENTITY_ORDER: SyncEntity[] = ['Vehicle'];
+const ENTITY_ORDER: SyncEntity[] = ['Vehicle', 'FuelLog'];
 
 let running = false;
 let runAgain = false;
@@ -98,6 +105,7 @@ export async function refreshCounts(): Promise<void> {
 export async function resetLocalSyncData(): Promise<void> {
   await writeTransaction(async (db) => {
     await clearSyncedVehicles(db);
+    await clearSyncedFuelLogs(db);
     await setSyncState(db, 'lastPulledVersion', '0');
   });
   useSyncStore.getState().bumpDataVersion();

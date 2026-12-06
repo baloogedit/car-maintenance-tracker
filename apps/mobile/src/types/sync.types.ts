@@ -1,6 +1,6 @@
 // A /sync/push es /sync/pull szerzodese (lasd: API es szinkronizacios terv).
 
-export type SyncEntity = 'Vehicle';
+export type SyncEntity = 'Vehicle' | 'FuelLog';
 export type SyncOp = 'UPSERT' | 'DELETE';
 
 // ---------- push ----------
@@ -84,5 +84,19 @@ export interface VehicleSyncData {
   fuelType: string;
   currentMileage: number;
   purchaseDate: string | null;
+  createdAt: string;
+}
+
+// A szerver FuelLog sorai a pullban (ServerRow.data).
+export interface FuelLogSyncData {
+  vehicleId: string;
+  createdByUserId: string;
+  date: string;
+  mileage: number;
+  quantity: number;
+  unit: string;
+  cost: number;
+  fuelType: string;
+  fullTank: boolean;
   createdAt: string;
 }

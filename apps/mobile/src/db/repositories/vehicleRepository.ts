@@ -6,6 +6,7 @@ import type {ServerRow, VehicleSyncData} from '@/types/sync.types';
 import type {FuelType, Vehicle, VehicleInput} from '@/types/vehicle.types';
 
 import {getDb, writeTransaction} from '../database';
+import {removeFuelLogsOfVehicle} from './fuelLogRepository';
 import {enqueue, hasEntryFor} from './outboxRepository';
 
 // A jarmuvek helyi tarolasa. A kepernyok CSAK ezen keresztul olvasnak es irnak; a
@@ -168,7 +169,8 @@ export async function deleteVehicle(id: string): Promise<void> {
       baseVersion: current.version,
       clientUpdatedAt: now,
       payload: null,
-    });
+    }); // a jarmu bejegyzesei vele egyutt tunnek el (a szerveren a kaszkados torles)
+    await removeFuelLogsOfVehicle(db, id, now);
     if (result === 'dropped') {
       // a szerver sosem tudott rola: helyben is vegleg torolheto
       await db.runAsync('DELETE FROM vehicle WHERE id = ?', id);

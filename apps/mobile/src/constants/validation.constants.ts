@@ -13,3 +13,7 @@ export const LICENSE_PLATE_MAX_LENGTH = 20;
 export const COMPANY_NAME_MAX_LENGTH = 100;
 export const TAX_ID_MAX_LENGTH = 32;
 export const JOIN_CODE_MAX_LENGTH = 16;
+
+// tankolas: a felso korlatok csak az elgepelest fogjak meg (pl. egy nullaval tobb)
+export const FUEL_LOG_MAX_QUANTITY = 2000;
+export const FUEL_LOG_MAX_COST = 100000;
