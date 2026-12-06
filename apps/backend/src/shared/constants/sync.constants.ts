@@ -11,7 +11,7 @@ export const SYNC_PULL_MAX_LIMIT = 1000;
 // barmilyen sorrendben is kuldi oket a kliens. A pull is ebben a sorrendben
 // adja a tablakat. Bovitesnel: Vehicle -> MaintenanceLog -> MaintenanceOperation
 // -> FuelLog, Insurance, VehicleTax, VehicleEvent, ObdScan -> ObdErrorCode -> Attachment.
-export const SYNC_ENTITY_ORDER: readonly SyncEntity[] = [SyncEntity.Vehicle];
+export const SYNC_ENTITY_ORDER: readonly SyncEntity[] = [SyncEntity.Vehicle, SyncEntity.FuelLog];
 
 // SyncState kulcs: a tombstone takaritas soran fizikailag torolt legnagyobb
 // version. Ennel regebbi since-ra a pull 410-et ad (teljes ujraszinkron).

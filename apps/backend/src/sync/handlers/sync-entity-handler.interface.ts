@@ -57,6 +57,10 @@ export interface SyncEntityHandler<TData = unknown> {
   // Uj sor beszurasa elotti ellenorzes. null = mehet.
   checkInsert(db: SyncDb, user: JwtPayload, data: TData): Promise<SyncInsertRejection | null>;
 
+  // Meglevo sor modositasa elotti, tablafuggo ellenorzes (pl. a tankolas nem
+  // kerulhet at masik jarmure). Nem kotelezo; null = mehet.
+  checkUpdate?(db: SyncDb, id: string, data: TData): Promise<SyncInsertRejection | null>;
+
   insert(db: SyncDb, ctx: SyncWriteContext, id: string, data: TData): Promise<void>;
   update(db: SyncDb, ctx: SyncWriteContext, id: string, data: TData): Promise<void>;
   softDelete(db: SyncDb, ctx: SyncWriteContext, id: string): Promise<void>;

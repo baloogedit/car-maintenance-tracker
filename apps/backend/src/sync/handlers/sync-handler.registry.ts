@@ -2,6 +2,7 @@ import {Injectable} from '@nestjs/common';
 
 import {SYNC_ENTITY_ORDER} from '../../shared/constants/sync.constants';
 import {SyncEntity} from '../../shared/enums/sync-entity.enum';
+import {FuelLogSyncHandler} from './fuel-log/fuel-log-sync.handler';
 import {SyncEntityHandler} from './sync-entity-handler.interface';
 import {VehicleSyncHandler} from './vehicle/vehicle-sync.handler';
 
@@ -11,8 +12,8 @@ import {VehicleSyncHandler} from './vehicle/vehicle-sync.handler';
 export class SyncHandlerRegistry {
   private readonly handlers: ReadonlyMap<SyncEntity, SyncEntityHandler>;
 
-  constructor(vehicle: VehicleSyncHandler) {
-    const handlers: SyncEntityHandler[] = [vehicle];
+  constructor(vehicle: VehicleSyncHandler, fuelLog: FuelLogSyncHandler) {
+    const handlers: SyncEntityHandler[] = [vehicle, fuelLog];
     this.handlers = new Map(handlers.map((h) => [h.entity, h]));
   }
 

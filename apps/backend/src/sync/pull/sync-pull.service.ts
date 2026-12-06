@@ -90,7 +90,7 @@ export class SyncPullService {
 }
 
 function groupByEntity(rows: SyncPulledRow[]): SyncChangesDto {
-  const changes: SyncChangesDto = {[SyncEntity.Vehicle]: []};
+  const changes: SyncChangesDto = {[SyncEntity.Vehicle]: [], [SyncEntity.FuelLog]: []};
   for (const row of rows) {
     changes[row.entity].push(row.change);
   }

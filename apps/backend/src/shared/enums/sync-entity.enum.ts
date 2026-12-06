@@ -3,4 +3,5 @@
 // (lasd sync/handlers/) + a SYNC_ENTITY_ORDER bovitese.
 export enum SyncEntity {
   Vehicle = 'Vehicle',
+  FuelLog = 'FuelLog',
 }

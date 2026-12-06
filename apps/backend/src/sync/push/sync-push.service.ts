@@ -38,7 +38,8 @@ type Outcome = Omit<SyncMutationResultDto, 'mutationId'>;
 //   4. a sor letezik, de nem lathato / nem irhato -> REJECTED_INVALID (NOT_FOUND / FORBIDDEN)
 //   5. a sor torolt (tombstone)                   -> REJECTED_STALE: torolt sor nem tamad fel,
 //                                                   mert a kaszkadban torolt gyerekei sem jonnenek vissza
-//   6. LWW (sync.policy.ts incomingWins)          -> APPLIED vagy REJECTED_STALE (current = szerver peldanya)
+//   6. LWW (sync.policy.ts incomingWins)          -> APPLIED vagy REJECTED_STALE (current = szerver peldanya);
+//      UPSERT-nel elotte a handler checkUpdate-je  -> pl. REJECTED_INVALID (masik jarmure athelyezes)
 //   7. az eredmeny mentese a SyncMutation tablaba (a DEFERRED kivetelevel, azt a kliens ujrakuldi)
 @Injectable()
 export class SyncPushService {
@@ -147,6 +148,8 @@ export class SyncPushService {
     if (mutation.op === SyncOperation.DELETE) {
       await handler.softDelete(tx, ctx, mutation.id);
     } else {
+      const rejection = await handler.checkUpdate?.(tx, mutation.id, data);
+      if (rejection) return rejection;
       await handler.update(tx, ctx, mutation.id, data);
     }
     return this.applied(tx, handler, mutation.id);
