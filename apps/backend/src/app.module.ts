@@ -3,6 +3,7 @@ import {ConfigModule} from '@nestjs/config';
 
 import {AuthModule} from './auth/auth.module';
 import {CompanyModule} from './company/company.module';
+import {FuelLogModule} from './fuel-log/fuel-log.module';
 import {HealthModule} from './health/health.module';
 import {validateEnv} from './shared/config/env.validation';
 import {SharedModule} from './shared/shared.module';
@@ -19,6 +20,7 @@ import {VehicleModule} from './vehicle/vehicle.module';
     CompanyModule,
     HealthModule,
     VehicleModule,
+    FuelLogModule,
     SyncModule,
   ],
 })
