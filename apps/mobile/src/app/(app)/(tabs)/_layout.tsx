@@ -1,5 +1,5 @@
 import {router, Tabs} from 'expo-router';
-import {StyleSheet, View} from 'react-native';
+import {Pressable, StyleSheet, View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 
 import {Icon} from '@/components/atoms/Icon';
@@ -44,14 +44,29 @@ export default function TabsLayout() {
           title: 'Új',
           tabBarLabel: () => null,
           tabBarAccessibilityLabel: 'Új bejegyzés',
-          tabBarIcon: () => (
-            <View style={[styles.plus, {backgroundColor: theme.primary}]}>
-              <Icon
-                name={{ios: 'plus', android: 'add', web: 'add'}}
-                color={theme.onPrimary}
-                size={22}
-              />
-            </View>
+          // sajat gomb: nagy, kerek, a fulsav fole emelkedik, halvany gyuruvel
+          tabBarButton: (props) => (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={'Új bejegyzés'}
+              onPress={props.onPress}
+              style={styles.plusSlot}
+            >
+              <View
+                style={[
+                  styles.plusRing,
+                  {backgroundColor: theme.primarySoft, borderColor: theme.line},
+                ]}
+              >
+                <View style={[styles.plus, {backgroundColor: theme.primary}]}>
+                  <Icon
+                    name={{ios: 'plus', android: 'add', web: 'add'}}
+                    color={theme.onPrimary}
+                    size={30}
+                  />
+                </View>
+              </View>
+            </Pressable>
           ),
         }}
         listeners={{
@@ -83,12 +98,28 @@ export default function TabsLayout() {
 }
 
 const styles = StyleSheet.create({
-  // a + kiemelt, kerek gomb a ful kozepen
+  // a ful helye a savban: a gyuru a sav folott kezdodik, a + gomb kozepen van
+  plusSlot: {flex: 1, alignItems: 'center', justifyContent: 'flex-start'},
+  plusRing: {
+    width: 72,
+    height: 72,
+    marginTop: -38,
+    borderRadius: Radius.full,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   plus: {
-    width: 36,
-    height: 36,
+    width: 56,
+    height: 56,
     borderRadius: Radius.full,
     alignItems: 'center',
     justifyContent: 'center',
+    // arnyek (iOS / web), elevation (Android)
+    shadowColor: '#000',
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
+    shadowOffset: {width: 0, height: 3},
+    elevation: 6,
   },
 });
