@@ -8,7 +8,8 @@ export const FUEL_LOG_MIN_QUANTITY = 0.01;
 export const FUEL_LOG_MAX_QUANTITY = 2000; // liter vagy kWh
 export const FUEL_LOG_MAX_COST = 100000; // RON
 
-// Ami tankolhato: a HYBRID jarmutipus, nem uzemanyag (benzint vagy aramot kap).
+// Ami tankolhato: a HYBRID es a PLUGIN_HYBRID jarmutipus, nem uzemanyag
+// (a HYBRID csak benzint, a PLUGIN_HYBRID benzint vagy aramot kaphat)
 export const FUEL_LOG_FUEL_TYPES = [
   FuelType.GASOLINE,
   FuelType.DIESEL,

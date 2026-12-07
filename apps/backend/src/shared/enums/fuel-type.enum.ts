@@ -4,5 +4,6 @@ export enum FuelType {
   DIESEL = 'DIESEL',
   ELECTRIC = 'ELECTRIC',
   HYBRID = 'HYBRID',
+  PLUGIN_HYBRID = 'PLUGIN_HYBRID',
   LPG = 'LPG',
 }
