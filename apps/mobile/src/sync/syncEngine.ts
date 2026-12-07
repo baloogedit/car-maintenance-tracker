@@ -228,6 +228,14 @@ async function pullChanges(): Promise<void> {
 
     // az oldal minden sora + az uj kurzor EGY tranzakcioban: vagy minden beirodik, vagy semmi
     await writeTransaction(async (db) => {
+      // 0-rol huzva a szerver a teljes lathato adatot kuldi, de azt nem, amit mar
+      // nem latunk (pl. cegbol kilepes utan a ceges jarmuvek). Ezert az elso oldal
+      // elott a szinkronizalt helyi sorok eldobodnak; a fel nem kuldott valtozasok
+      // maradnak. Ugyanebben a tranzakcioban, igy halozati hiba eseten semmi sem vesz el.
+      if (since === 0) {
+        await clearSyncedVehicles(db);
+        await clearSyncedFuelLogs(db);
+      }
       for (const entity of ENTITY_ORDER) {
         const rows: ServerRow[] = page.changes[entity] ?? [];
         for (const row of rows) {
