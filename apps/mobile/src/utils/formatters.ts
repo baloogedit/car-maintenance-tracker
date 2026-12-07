@@ -36,6 +36,19 @@ export function formatQuantity(quantity: number, unit: FuelUnit): string {
   return `${quantity.toLocaleString('hu-HU', {maximumFractionDigits: 2})} ${FUEL_UNIT_LABELS[unit]}`;
 }
 
+// Az urlap datum erteke (ev-ho-nap) Date-kent, a helyi ido szerinti delben: igy a
+// datum idozonatol fuggetlenul ugyanarra a napra esik. Ervenytelen napra
+// (pl. 2026-02-31) null.
+export function fromDateInput(value: string): Date | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) {
+    return null;
+  }
+  const [year, month, day] = [Number(match[1]), Number(match[2]), Number(match[3])];
+  const date = new Date(year, month - 1, day, 12);
+  return date.getMonth() === month - 1 && date.getDate() === day ? date : null;
+}
+
 // Datum az urlap mezojebe (ev-ho-nap, pl. 2026-12-04), a telefon helyi ideje szerint.
 export function toDateInput(iso: string): string {
   const d = new Date(iso);
