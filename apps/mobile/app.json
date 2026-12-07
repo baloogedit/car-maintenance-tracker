@@ -38,7 +38,42 @@
       "expo-sqlite",
       "expo-image",
       "expo-status-bar",
-      "expo-web-browser"
+      "expo-web-browser",
+      "expo-status-bar",
+      "expo-web-browser",
+      [
+        "@react-native-community/datetimepicker",
+        {
+          "android": {
+            "datePicker": {
+              "colorAccent": {
+                "light": "#059669",
+                "dark": "#10b981"
+              },
+              "colorControlActivated": {
+                "light": "#059669",
+                "dark": "#10b981"
+              },
+              "colorControlHighlight": {
+                "light": "#ecfdf5",
+                "dark": "#022c22"
+              },
+              "windowBackground": {
+                "light": "#ffffff",
+                "dark": "#0f172a"
+              },
+              "textColorPrimary": {
+                "light": "#0f172a",
+                "dark": "#f8fafc"
+              },
+              "textColorSecondary": {
+                "light": "#64748b",
+                "dark": "#94a3b8"
+              }
+            }
+          }
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
