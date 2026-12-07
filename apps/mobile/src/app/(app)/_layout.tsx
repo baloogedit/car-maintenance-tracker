@@ -1,10 +1,10 @@
 import {Redirect, Stack} from 'expo-router';
 import {ActivityIndicator, StyleSheet, View} from 'react-native';
 
-import {useTheme} from '@/hooks/useTheme';
+import {useTheme} from '@/hooks/common/useTheme';
 import {useAuthStore} from '@/store/useAuthStore';
 import {useSyncStore} from '@/store/useSyncStore';
-import {SyncInitializer} from '@/utils/SyncInitializer';
+import {SyncInitializer} from '@/utils/providers/SyncInitializer';
 
 // A bejelentkezett resz: a fulek, folottuk a jarmu adatlapja es az urlapok (modal).
 // A SyncInitializer megnyitja a felhasznalo helyi adatbazisat; amig ez tart, toltojel.

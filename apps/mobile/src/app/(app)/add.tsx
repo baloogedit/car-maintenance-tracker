@@ -2,11 +2,11 @@ import {Stack} from 'expo-router';
 
 import {AppText} from '@/components/atoms/AppText';
 import {Button} from '@/components/atoms/Button';
-import {EntryOption} from '@/components/molecules/EntryOption';
-import {VehicleCard} from '@/components/molecules/VehicleCard';
-import {ScreenContainer} from '@/components/organisms/ScreenContainer';
+import {EntryOption} from '@/components/molecules/entry/EntryOption';
+import {VehicleCard} from '@/components/molecules/vehicle/VehicleCard';
+import {ScreenContainer} from '@/components/organisms/common/ScreenContainer';
 import {ENTRY_TYPE_ICONS} from '@/constants/EntryTypes';
-import {useAddEntry} from '@/hooks/useAddEntry';
+import {useAddEntry} from '@/hooks/entry/useAddEntry';
 
 // A kozepso + ful ablaka: mit szeretnel felvenni. Uj bejegyzesfajta (szerviz,
 // biztositas) itt egy EntryOption sor lesz, ami a sajat urlapjat nyitja.

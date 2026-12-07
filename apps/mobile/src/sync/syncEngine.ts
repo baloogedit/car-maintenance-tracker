@@ -22,8 +22,8 @@ import {
 } from '@/db/repositories/vehicleRepository';
 import {useSyncStore} from '@/store/useSyncStore';
 import type {PushResult, ServerRow, SyncEntity} from '@/types/sync.types';
-import {getDeviceId} from '@/utils/deviceId';
 import {errorMessage} from '@/utils/errorMessage';
+import {getDeviceId} from '@/utils/storage/deviceId';
 
 // A szinkron motor. Egy kor: eloszor PUSH (a helyi valtozasok fel), utana PULL (a
 // szerver valtozasai le), igy a pull mar a sajat irasainkat is tartalmazza.

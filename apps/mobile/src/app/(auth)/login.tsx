@@ -3,7 +3,7 @@ import {router} from 'expo-router';
 import {AppText} from '@/components/atoms/AppText';
 import {Button} from '@/components/atoms/Button';
 import {UserLoginForm} from '@/components/forms/UserForms/UserLoginForm';
-import {ScreenContainer} from '@/components/organisms/ScreenContainer';
+import {ScreenContainer} from '@/components/organisms/common/ScreenContainer';
 
 export default function LoginScreen() {
   return (

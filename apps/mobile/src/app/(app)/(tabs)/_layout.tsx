@@ -4,7 +4,7 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 
 import {Icon} from '@/components/atoms/Icon';
 import {Radius, Spacing} from '@/constants/theme';
-import {useTheme} from '@/hooks/useTheme';
+import {useTheme} from '@/hooks/common/useTheme';
 
 // Also fulsav: Jarmuvek, kozepen a + (uj bejegyzes), Profil. A teljes terv
 // (Fooldal, +, Penzugy, Diagnozis) a ui-terv.html-ben van; ide most csak a

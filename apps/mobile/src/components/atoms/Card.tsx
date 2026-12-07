@@ -2,7 +2,7 @@ import type {ReactNode} from 'react';
 import {Pressable, StyleSheet, View} from 'react-native';
 
 import {Radius, Spacing} from '@/constants/theme';
-import {useTheme} from '@/hooks/useTheme';
+import {useTheme} from '@/hooks/common/useTheme';
 
 interface CardProps {
   children: ReactNode;

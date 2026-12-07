@@ -7,13 +7,13 @@ import {Button} from '@/components/atoms/Button';
 import {Card} from '@/components/atoms/Card';
 import {ErrorText} from '@/components/atoms/ErrorText';
 import {IconButton} from '@/components/atoms/IconButton';
-import {InfoRow} from '@/components/molecules/InfoRow';
-import {SegmentedControl} from '@/components/molecules/SegmentedControl';
-import {FuelLogPanel} from '@/components/organisms/FuelLogPanel';
-import {ScreenContainer} from '@/components/organisms/ScreenContainer';
+import {InfoRow} from '@/components/molecules/common/InfoRow';
+import {SegmentedControl} from '@/components/molecules/common/SegmentedControl';
+import {ScreenContainer} from '@/components/organisms/common/ScreenContainer';
+import {FuelLogPanel} from '@/components/organisms/fuelLog/FuelLogPanel';
 import {ENTRY_TYPE_LABELS, ENTRY_TYPES, type EntryType} from '@/constants/EntryTypes';
 import {FUEL_TYPE_LABELS} from '@/constants/FuelTypes';
-import {useVehicleDetails} from '@/hooks/useVehicleDetails';
+import {useVehicleDetails} from '@/hooks/vehicle/useVehicleDetails';
 import {formatDate, formatMileage, vehicleShortTitle, vehicleTitle} from '@/utils/formatters';
 
 const ENTRY_OPTIONS = ENTRY_TYPES.map((value) => ({value, label: ENTRY_TYPE_LABELS[value]}));

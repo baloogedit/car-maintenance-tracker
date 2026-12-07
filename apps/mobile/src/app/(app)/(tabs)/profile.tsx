@@ -1,9 +1,9 @@
 import {useState} from 'react';
 
-import {SegmentedControl, type SegmentOption} from '@/components/molecules/SegmentedControl';
-import {CompanyPanel} from '@/components/organisms/CompanyPanel';
-import {PrivateProfilePanel} from '@/components/organisms/PrivateProfilePanel';
-import {ScreenContainer} from '@/components/organisms/ScreenContainer';
+import {SegmentedControl, type SegmentOption} from '@/components/molecules/common/SegmentedControl';
+import {ScreenContainer} from '@/components/organisms/common/ScreenContainer';
+import {CompanyPanel} from '@/components/organisms/company/CompanyPanel';
+import {PrivateProfilePanel} from '@/components/organisms/profile/PrivateProfilePanel';
 import {useCurrentUser} from '@/store/useAuthStore';
 
 type ProfileSection = 'private' | 'company';

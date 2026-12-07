@@ -2,12 +2,12 @@ import {StyleSheet, View} from 'react-native';
 
 import {Button} from '@/components/atoms/Button';
 import {ErrorText} from '@/components/atoms/ErrorText';
-import {FormChoiceChips} from '@/components/forms/FormChoiceChips';
-import {FormDateInput} from '@/components/forms/FormDateInput';
-import {FormInput} from '@/components/forms/FormInput';
-import {FormSwitch} from '@/components/forms/FormSwitch';
+import {FormChoiceChips} from '@/components/forms/fields/FormChoiceChips';
+import {FormDateInput} from '@/components/forms/fields/FormDateInput';
+import {FormInput} from '@/components/forms/fields/FormInput';
+import {FormSwitch} from '@/components/forms/fields/FormSwitch';
 import {Spacing} from '@/constants/theme';
-import {useFuelLogForm} from '@/hooks/useFuelLogForm';
+import {useFuelLogForm} from '@/hooks/fuelLog/useFuelLogForm';
 
 // A "Kovetkezo" gomb a billentyuzeten a kovetkezo mezore ugrik, a billentyuzet nyitva marad.
 const NEXT = {returnKeyType: 'next', submitBehavior: 'submit'} as const;

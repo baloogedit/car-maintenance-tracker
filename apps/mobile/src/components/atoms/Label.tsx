@@ -1,6 +1,6 @@
 import {StyleSheet, Text} from 'react-native';
 
-import {useTheme} from '@/hooks/useTheme';
+import {useTheme} from '@/hooks/common/useTheme';
 
 type LabelVariant = 'section' | 'field';
 

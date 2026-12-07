@@ -1,6 +1,6 @@
 import {AppText} from '@/components/atoms/AppText';
 import {UserRegistrationForm} from '@/components/forms/UserForms/UserRegistrationForm';
-import {ScreenContainer} from '@/components/organisms/ScreenContainer';
+import {ScreenContainer} from '@/components/organisms/common/ScreenContainer';
 
 export default function RegisterScreen() {
   return (

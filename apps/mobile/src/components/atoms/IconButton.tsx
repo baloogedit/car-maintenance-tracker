@@ -1,6 +1,6 @@
 import {Pressable, StyleSheet} from 'react-native';
 
-import {useTheme} from '@/hooks/useTheme';
+import {useTheme} from '@/hooks/common/useTheme';
 
 import {Icon, type IconName} from './Icon';
 

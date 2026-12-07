@@ -1,7 +1,7 @@
 import {Stack, useLocalSearchParams} from 'expo-router';
 
 import {FuelLogForm} from '@/components/forms/FuelLogForms/FuelLogForm';
-import {ScreenContainer} from '@/components/organisms/ScreenContainer';
+import {ScreenContainer} from '@/components/organisms/common/ScreenContainer';
 
 // Uj tankolas egy jarmuhoz (?vehicleId=...), vagy &id=... eseten a meglevo szerkesztese.
 export default function FuelLogFormScreen() {

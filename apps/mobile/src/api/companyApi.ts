@@ -5,7 +5,7 @@ import type {
   CompanyRole,
   CreateCompanyRequest,
 } from '@/types/company.types';
-import {getDeviceId} from '@/utils/deviceId';
+import {getDeviceId} from '@/utils/storage/deviceId';
 
 import {apiRequest} from './apiClient';
 

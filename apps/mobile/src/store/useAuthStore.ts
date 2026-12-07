@@ -1,7 +1,7 @@
 import {create} from 'zustand';
 
 import type {AuthResponse, AuthTokens, User} from '@/types/auth.types';
-import {clearStoredSession, saveRefreshToken, saveUser} from '@/utils/sessionStorage';
+import {clearStoredSession, saveRefreshToken, saveUser} from '@/utils/storage/sessionStorage';
 
 // A bejelentkezesi allapot egy helyen. Komponensbol: useAuthStore((s) => s.user),
 // komponensen kivulrol (pl. apiClient): useAuthStore.getState().
