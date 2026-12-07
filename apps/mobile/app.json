@@ -39,8 +39,6 @@
       "expo-image",
       "expo-status-bar",
       "expo-web-browser",
-      "expo-status-bar",
-      "expo-web-browser",
       [
         "@react-native-community/datetimepicker",
         {
