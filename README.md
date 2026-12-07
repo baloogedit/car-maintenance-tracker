@@ -10,7 +10,7 @@ Diplomamunka projekt — mobil alkalmazás gépjárművek karbantartásának, ü
 | Belépés, regisztráció           | kész    | JWT + rotált refresh token, jelszó tiltólista; mobilon offline indulás mentett munkamenettel                   |
 | Cégek és cégtagság              | kész    | csatlakozási kód, kilépés, taglista, szerepkörváltás, tag eltávolítása (backend + mobil Profil fül)            |
 | Járművek                        | kész    | backend CRUD + soft delete; mobilon lista (Céges / Saját), adatlap, új / szerkesztés, törlés                   |
-| Offline szinkron                | kész    | `/sync/push` és `/sync/pull`, mobilon SQLite + outbox; egyelőre csak a járművekre                              |
+| Offline szinkron                | kész    | `/sync/push` és `/sync/pull`, mobilon SQLite + outbox; járművekre és tankolásokra                              |
 | Tankolások                      | kész    | backend CRUD + szinkron; mobilon lista az adatlapon, űrlap; fogyasztás-számítás még nincs                      |
 | Karbantartás, predikció         | tervben | a táblák megvannak (`MaintenanceLog`, `MaintenanceOperation`, `MaintenancePrediction`)                         |
 | Biztosítás, útadó (rovinieta)   | tervben | a táblák megvannak (`Insurance`, `VehicleTax`)                                                                 |

@@ -103,7 +103,3 @@ A backend oldali párja a backend `KONVENCIOK.md` „Új szinkronizált tábla�
 5. `sync/syncEngine.ts`: új sor az `APPLY_SERVER_ROW` és a `MARK_SYNCED` táblában, és az `ENTITY_ORDER`-be a szülő (`Vehicle`) **után**. A `pullChanges`-ben a `since === 0` ágba kerüljön a `clearSynced<X>` hívása is: teljes letöltéskor a szinkronizált helyi sorok eldobódnak, így nem maradnak meg azok, amiket a felhasználó már nem lát (pl. cégből kilépés után).
 6. `schemas/<téma>/<X>Schema.ts`, `hooks/<téma>/use<X>Form.ts`, `components/forms/<X>Forms/<X>Form.tsx`, a lista elemei (`molecules/<téma>/`, `organisms/<téma>/`), és az útvonal(ak).
 7. Teszt: offline létrehozás → online szinkron → a backend adatbázisában is megjelenik (lásd az utmutató 18. lépését).
-
-```
-
-```
