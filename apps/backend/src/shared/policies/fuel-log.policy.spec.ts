@@ -9,9 +9,14 @@ describe('fuel-log.policy', () => {
     expect(isFuelLogTypeAllowed(FuelType.LPG, FuelType.DIESEL)).toBe(false);
   });
 
-  it('hibridbe benzin es aram, de LPG nem', () => {
-    expect(allowedFuelLogTypes(FuelType.HYBRID)).toEqual([FuelType.GASOLINE, FuelType.ELECTRIC]);
-    expect(isFuelLogTypeAllowed(FuelType.HYBRID, FuelType.LPG)).toBe(false);
+  it('sima hibridbe csak benzin, plug-in hibridbe benzin es aram, LPG egyikbe sem', () => {
+    expect(allowedFuelLogTypes(FuelType.HYBRID)).toEqual([FuelType.GASOLINE]);
+    expect(isFuelLogTypeAllowed(FuelType.HYBRID, FuelType.ELECTRIC)).toBe(false);
+    expect(allowedFuelLogTypes(FuelType.PLUGIN_HYBRID)).toEqual([
+      FuelType.GASOLINE,
+      FuelType.ELECTRIC,
+    ]);
+    expect(isFuelLogTypeAllowed(FuelType.PLUGIN_HYBRID, FuelType.LPG)).toBe(false);
   });
 
   it('egyuzemanyagu jarmunel csak a sajat tipusa', () => {

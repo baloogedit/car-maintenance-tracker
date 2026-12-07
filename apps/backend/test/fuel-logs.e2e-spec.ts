@@ -143,6 +143,33 @@ describe('Fuel logs (e2e)', () => {
     expect((created.body as FuelLogBody).unit).toBe('KWH');
   });
 
+  it('sima hibridbe aram nem tankolhato, plug-in hibridbe igen', async () => {
+    const auth = bearer(accessToken);
+    const server = app.getHttpServer();
+    const createVehicle = async (fuelType: string) => {
+      const res = await request(server)
+        .post(`${API}/vehicles`)
+        .set(auth)
+        .send({make: 'Toyota', model: 'RAV4', year: 2021, currentMileage: 50000, fuelType})
+        .expect(201);
+      return (res.body as VehicleBody).id;
+    };
+    const hybridId = await createVehicle('HYBRID');
+    const pluginId = await createVehicle('PLUGIN_HYBRID');
+
+    await request(server)
+      .post(logsUrl(hybridId))
+      .set(auth)
+      .send(fuelLogData({fuelType: 'ELECTRIC', quantity: 10}))
+      .expect(400);
+    const charged = await request(server)
+      .post(logsUrl(pluginId))
+      .set(auth)
+      .send(fuelLogData({fuelType: 'ELECTRIC', quantity: 10}))
+      .expect(201);
+    expect((charged.body as FuelLogBody).unit).toBe('KWH');
+  });
+
   it('idegen jarmu tankolasai -> 404; masik jarmu tankolasa a sajat jarmu alatt -> 404', async () => {
     const auth = bearer(accessToken);
     const foreignLog = await prisma.fuelLog.findFirstOrThrow({
@@ -236,10 +263,10 @@ describe('Fuel logs (e2e)', () => {
 
   const newVehicle = () => ({
     make: 'Toyota',
-    model: 'Yaris',
+    model: 'RAV4',
     year: 2021,
     currentMileage: 40000,
-    fuelType: 'HYBRID',
+    fuelType: 'PLUGIN_HYBRID',
   });
 
   it('offline felvett jarmu + tankolas egy push-ban (a tankolas elol): a szulo megy elobb', async () => {
