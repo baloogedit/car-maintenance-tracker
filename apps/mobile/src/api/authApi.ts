@@ -5,7 +5,7 @@ import type {
   RegisterRequest,
   User,
 } from '@/types/auth.types';
-import {getDeviceId} from '@/utils/deviceId';
+import {getDeviceId} from '@/utils/storage/deviceId';
 
 import {apiRequest} from './apiClient';
 

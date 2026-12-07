@@ -2,8 +2,8 @@ import {AppText} from '@/components/atoms/AppText';
 import {Button} from '@/components/atoms/Button';
 import {Card} from '@/components/atoms/Card';
 import {ErrorText} from '@/components/atoms/ErrorText';
-import {FormInput} from '@/components/forms/FormInput';
-import {useJoinCompanyForm} from '@/hooks/useCompanyForms';
+import {FormInput} from '@/components/forms/fields/FormInput';
+import {useJoinCompanyForm} from '@/hooks/company/useCompanyForms';
 
 export function JoinCompanyForm() {
   const {control, onSubmit, isSubmitting, serverError} = useJoinCompanyForm();

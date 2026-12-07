@@ -1,6 +1,6 @@
 # Backend (NestJS)
 
-REST API az autó karbantartás-követőhöz: belépés, cégek, járművek és az offline szinkron (`/api/v1`, Swagger: `/api/docs`).
+REST API az autó karbantartás-követőhöz: belépés, cégek, járművek, tankolások és az offline szinkron (`/api/v1`, Swagger: `/api/docs`).
 
 - Telepítés, `.env`, adatbázis, végpontok és tesztek: a gyökér [`README.md`](../../README.md).
 - Felépítés és kódolási szabályok: [`KONVENCIOK.md`](KONVENCIOK.md).

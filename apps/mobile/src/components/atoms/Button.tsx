@@ -1,7 +1,7 @@
 import {ActivityIndicator, Pressable, StyleSheet, Text, View} from 'react-native';
 
 import {Radius, Spacing} from '@/constants/theme';
-import {useTheme} from '@/hooks/useTheme';
+import {useTheme} from '@/hooks/common/useTheme';
 
 import {Icon, type IconName} from './Icon';
 

@@ -8,4 +8,7 @@ import {SyncChangeDto} from './sync-change.dto';
 export class SyncChangesDto {
   @ApiProperty({type: [SyncChangeDto]})
   Vehicle: SyncChangeDto[];
+
+  @ApiProperty({type: [SyncChangeDto]})
+  FuelLog: SyncChangeDto[];
 }

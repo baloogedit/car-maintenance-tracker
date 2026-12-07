@@ -1,7 +1,7 @@
 import {Stack, useLocalSearchParams} from 'expo-router';
 
 import {VehicleForm} from '@/components/forms/VehicleForms/VehicleForm';
-import {ScreenContainer} from '@/components/organisms/ScreenContainer';
+import {ScreenContainer} from '@/components/organisms/common/ScreenContainer';
 
 // Uj jarmu, vagy ?id=... eseten a meglevo szerkesztese (modalkent nyilik).
 export default function VehicleFormScreen() {

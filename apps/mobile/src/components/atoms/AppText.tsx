@@ -1,6 +1,6 @@
 import {StyleSheet, Text, type TextProps} from 'react-native';
 
-import {useTheme} from '@/hooks/useTheme';
+import {useTheme} from '@/hooks/common/useTheme';
 
 type Variant = 'title' | 'subtitle' | 'body' | 'muted';
 

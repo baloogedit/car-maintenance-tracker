@@ -1,4 +1,4 @@
-import {useTheme} from '@/hooks/useTheme';
+import {useTheme} from '@/hooks/common/useTheme';
 
 import {AppText} from './AppText';
 

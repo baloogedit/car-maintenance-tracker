@@ -2,6 +2,11 @@ import {ApiError} from '@/api/apiClient';
 import {syncApi} from '@/api/syncApi';
 import {getDb, writeTransaction} from '@/db/database';
 import {
+  applyServerFuelLog,
+  clearSyncedFuelLogs,
+  markFuelLogSynced,
+} from '@/db/repositories/fuelLogRepository';
+import {
   countByStatus,
   markFailed,
   type OutboxEntry,
@@ -17,8 +22,8 @@ import {
 } from '@/db/repositories/vehicleRepository';
 import {useSyncStore} from '@/store/useSyncStore';
 import type {PushResult, ServerRow, SyncEntity} from '@/types/sync.types';
-import {getDeviceId} from '@/utils/deviceId';
 import {errorMessage} from '@/utils/errorMessage';
+import {getDeviceId} from '@/utils/storage/deviceId';
 
 // A szinkron motor. Egy kor: eloszor PUSH (a helyi valtozasok fel), utana PULL (a
 // szerver valtozasai le), igy a pull mar a sajat irasainkat is tartalmazza.
@@ -32,12 +37,14 @@ const LOCAL_WRITE_DEBOUNCE_MS = 3000;
 // szinkronizaltnak egy sort. Uj entitas (pl. FuelLog) = uj sor ezekben a tablakban.
 const APPLY_SERVER_ROW: Record<SyncEntity, typeof applyServerVehicle> = {
   Vehicle: applyServerVehicle,
+  FuelLog: applyServerFuelLog,
 };
 const MARK_SYNCED: Record<SyncEntity, typeof markVehicleSynced> = {
   Vehicle: markVehicleSynced,
+  FuelLog: markFuelLogSynced,
 };
 // a szulo elobb menjen fel, mint a gyerek (Vehicle -> FuelLog -> ...)
-const ENTITY_ORDER: SyncEntity[] = ['Vehicle'];
+const ENTITY_ORDER: SyncEntity[] = ['Vehicle', 'FuelLog'];
 
 let running = false;
 let runAgain = false;
@@ -98,6 +105,7 @@ export async function refreshCounts(): Promise<void> {
 export async function resetLocalSyncData(): Promise<void> {
   await writeTransaction(async (db) => {
     await clearSyncedVehicles(db);
+    await clearSyncedFuelLogs(db);
     await setSyncState(db, 'lastPulledVersion', '0');
   });
   useSyncStore.getState().bumpDataVersion();
@@ -220,6 +228,14 @@ async function pullChanges(): Promise<void> {
 
     // az oldal minden sora + az uj kurzor EGY tranzakcioban: vagy minden beirodik, vagy semmi
     await writeTransaction(async (db) => {
+      // 0-rol huzva a szerver a teljes lathato adatot kuldi, de azt nem, amit mar
+      // nem latunk (pl. cegbol kilepes utan a ceges jarmuvek). Ezert az elso oldal
+      // elott a szinkronizalt helyi sorok eldobodnak; a fel nem kuldott valtozasok
+      // maradnak. Ugyanebben a tranzakcioban, igy halozati hiba eseten semmi sem vesz el.
+      if (since === 0) {
+        await clearSyncedVehicles(db);
+        await clearSyncedFuelLogs(db);
+      }
       for (const entity of ENTITY_ORDER) {
         const rows: ServerRow[] = page.changes[entity] ?? [];
         for (const row of rows) {

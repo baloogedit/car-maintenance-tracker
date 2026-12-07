@@ -4,20 +4,20 @@ Diplomamunka projekt — mobil alkalmazás gépjárművek karbantartásának, ü
 
 ## Jelenlegi állapot
 
-| Terület                         | Állapot   | Megjegyzés                                                                                                     |
-| ------------------------------- | --------- | -------------------------------------------------------------------------------------------------------------- |
-| Adatbázis séma                  | kész      | 27 tábla (ebből 9 kódtábla), CHECK megszorítások, `totalCost` trigger, 4 view; a teljes tervezett modell benne |
-| Belépés, regisztráció           | kész      | JWT + rotált refresh token, jelszó tiltólista; mobilon offline indulás mentett munkamenettel                   |
-| Cégek és cégtagság              | kész      | csatlakozási kód, kilépés, taglista, szerepkörváltás, tag eltávolítása (backend + mobil Profil fül)            |
-| Járművek                        | kész      | backend CRUD + soft delete; mobilon lista (Céges / Saját), adatlap, új / szerkesztés, törlés                   |
-| Offline szinkron                | kész      | `/sync/push` és `/sync/pull`, mobilon SQLite + outbox; egyelőre csak a járművekre                              |
-| Tankolások                      | következő | a tábla megvan, végpont, szinkron és képernyő még nincs                                                        |
-| Karbantartás, predikció         | tervben   | a táblák megvannak (`MaintenanceLog`, `MaintenanceOperation`, `MaintenancePrediction`)                         |
-| Biztosítás, útadó (rovinieta)   | tervben   | a táblák megvannak (`Insurance`, `VehicleTax`)                                                                 |
-| Egyéb események, apró költségek | tervben   | a tábla megvan (`VehicleEvent`)                                                                                |
-| Értesítések                     | tervben   | a tábla megvan (`Notification`)                                                                                |
-| OBD2, AI diagnózis              | tervben   | a táblák megvannak (`ObdScan`, `ObdErrorCode`, `AiDiagnostic`)                                                 |
-| Csatolmányok (kép, videó)       | tervben   | a tábla megvan (`Attachment`), a fájlfeltöltés még nincs                                                       |
+| Terület                         | Állapot | Megjegyzés                                                                                                     |
+| ------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------- |
+| Adatbázis séma                  | kész    | 27 tábla (ebből 9 kódtábla), CHECK megszorítások, `totalCost` trigger, 4 view; a teljes tervezett modell benne |
+| Belépés, regisztráció           | kész    | JWT + rotált refresh token, jelszó tiltólista; mobilon offline indulás mentett munkamenettel                   |
+| Cégek és cégtagság              | kész    | csatlakozási kód, kilépés, taglista, szerepkörváltás, tag eltávolítása (backend + mobil Profil fül)            |
+| Járművek                        | kész    | backend CRUD + soft delete; mobilon lista (Céges / Saját), adatlap, új / szerkesztés, törlés                   |
+| Offline szinkron                | kész    | `/sync/push` és `/sync/pull`, mobilon SQLite + outbox; járművekre és tankolásokra                              |
+| Tankolások                      | kész    | backend CRUD + szinkron; mobilon lista az adatlapon, űrlap; fogyasztás-számítás még nincs                      |
+| Karbantartás, predikció         | tervben | a táblák megvannak (`MaintenanceLog`, `MaintenanceOperation`, `MaintenancePrediction`)                         |
+| Biztosítás, útadó (rovinieta)   | tervben | a táblák megvannak (`Insurance`, `VehicleTax`)                                                                 |
+| Egyéb események, apró költségek | tervben | a tábla megvan (`VehicleEvent`)                                                                                |
+| Értesítések                     | tervben | a tábla megvan (`Notification`)                                                                                |
+| OBD2, AI diagnózis              | tervben | a táblák megvannak (`ObdScan`, `ObdErrorCode`, `AiDiagnostic`)                                                 |
+| Csatolmányok (kép, videó)       | tervben | a tábla megvan (`Attachment`), a fájlfeltöltés még nincs                                                       |
 
 ## Tech stack
 
@@ -49,6 +49,7 @@ car-maintenance-tracker/
 apps/backend/src/
 ├── auth/        regisztráció, belépés, token frissítés és kijelentkezés
 ├── company/     cég létrehozása, csatlakozás kóddal; membership/: kilépés, tagok kezelése
+├── fuel-log/    tankolások (CRUD a /vehicles/:vehicleId/fuel-logs alatt)
 ├── health/      GET /health
 ├── vehicle/     járművek (CRUD, soft delete)
 ├── sync/        offline szinkron: POST /sync/push, GET /sync/pull
@@ -61,13 +62,13 @@ Minden funkció saját mappát kap, `dto/input`, `dto/output` és `mapper/` alma
 
 ```
 apps/mobile/src/
-├── app/          Expo Router útvonalak: (auth)/ belépés, (app)/(tabs)/ alsó fülsáv, jármű adatlap és űrlap
-├── components/   atoms/, molecules/, organisms/, forms/ (atomic design)
+├── app/          Expo Router útvonalak: (auth)/ belépés, (app)/(tabs)/ alsó fülsáv, jármű adatlap, űrlapok, új bejegyzés ablak
+├── components/   atoms/, molecules/, organisms/, forms/ (atomic design, témánként almappákkal)
 ├── api/          REST kliens (token, automatikus frissítés) és témánkénti API modulok
 ├── db/           SQLite: migrációk és repositoryk (a képernyők csak ezt olvassák)
 ├── sync/         szinkron motor: outbox push, majd pull a kurzor óta
 ├── store/        zustand store-ok (belépés, szinkron állapot, téma)
-├── hooks/        képernyő-logika
+├── hooks/        képernyő-logika, témánként (vehicle/, fuelLog/, company/ ...)
 └── schemas/, types/, constants/, utils/
 ```
 
@@ -79,7 +80,7 @@ Az app **offline-first**: minden változás először a helyi SQLite-ba és az o
 - SQL Server 2025 Express (lokálisan telepítve, vagy elérhető instance)
 - Android telefon fejlesztői módban (USB hibakereséssel) vagy Android Studio emulátor
 - Android Studio SDK Platform-Tools (`adb`), a `platform-tools` mappa a `PATH`-ban
-- Expo fiók és EAS CLI (`npm install -g eas-cli`) a dev client buildhez
+- Expo fiók és EAS CLI (`npx eas-cli@latest`, telepítés nélkül) a dev client buildhez
 
 ## Telepítés
 
@@ -108,13 +109,13 @@ A backend induláskor ellenőrzi a kötelező változókat, és ha valamelyik hi
 
 ## A mobil app futtatása
 
-Az app nem Expo Go-ban, hanem saját **development buildben** (dev client) fut, mert natív csomagokat használ (SQLite, SecureStore).
+Az app nem Expo Go-ban, hanem saját **development buildben** (dev client) fut, mert natív csomagokat használ (SQLite, SecureStore, dátumválasztó).
 
 1. **Dev client build** (csak először, és ha új natív csomag kerül be). Az `apps/mobile` mappában:
 
    ```bash
-   eas build --profile development --platform android
-   eas build:run --platform android --latest   # emulátorra telepíti
+   npx eas-cli@latest build --profile development --platform android
+   npx eas-cli@latest build:run --platform android --latest #emulátorra telepítés
    ```
 
    Fizikai telefonra: az expo.dev build oldaláról töltsd le az `.apk`-t, majd `adb install -r <fájl>.apk` (vagy olvasd be a build oldalán lévő QR-kódot a telefonnal).
@@ -186,12 +187,14 @@ A backend elindítása után (`npm run dev:backend`):
 | `PATCH`, `DELETE /companies/me/members/:userId` | szerepkörváltás, tag eltávolítása (csak admin)        |
 | `GET`, `POST /vehicles`                         | a látható járművek listája, új jármű                  |
 | `GET`, `PATCH`, `DELETE /vehicles/:vehicleId`   | egy jármű lekérése, módosítása, törlése (soft delete) |
+| `GET`, `POST /vehicles/:vehicleId/fuel-logs`    | a jármű tankolásai, új tankolás                       |
+| `GET`, `PATCH`, `DELETE .../fuel-logs/:id`      | egy tankolás lekérése, módosítása, törlése            |
 | `POST /sync/push`                               | offline változások feltöltése (LWW, idempotens)       |
 | `GET /sync/pull?since=&limit=&scope=`           | a változott sorok letöltése a kurzor óta              |
 
-**Bemeneti szabályok:** a jelszó legalább 8 karakter, legfeljebb 72 bájt (ékezetes betűből kevesebb fér bele), és nem lehet gyakori jelszó (pl. `password`, `12345678`) vagy egyetlen ismételt karakter. Nincs kötelező nagybetű vagy szám (NIST SP 800-63B). Új járműnél a gyártó, a típus, az évjárat és a kilométeróra-állás kötelező. A korlátokat a backend (`shared/constants/`) és a mobil app (`constants/validation.constants.ts`) ugyanazokkal az értékekkel használja.
+**Bemeneti szabályok:** a jelszó legalább 8 karakter, legfeljebb 72 bájt (ékezetes betűből kevesebb fér bele), és nem lehet gyakori jelszó (pl. `password`, `12345678`) vagy egyetlen ismételt karakter. Nincs kötelező nagybetű vagy szám (NIST SP 800-63B). Új járműnél a gyártó, a típus, az évjárat és a kilométeróra-állás kötelező. Tankolásnál a mennyiség és az összeg két tizedesjegyig adható meg, a mértékegység (liter vagy kWh) az üzemanyagból következik. Azt, hogy mit lehet tankolni, a jármű típusa határozza meg: az LPG-s autóba LPG vagy benzin, a sima hibridbe csak benzin, a plug-in hibridbe benzin vagy áram, a többibe a saját üzemanyaga (`shared/policies/fuel-log.policy.ts`). A korlátokat a backend (`shared/constants/`) és a mobil app (`constants/validation.constants.ts`) ugyanazokkal az értékekkel használja.
 
-**Jogosultságok röviden:** a magánszemély csak a saját járműveit látja. A céges felhasználók a cég összes járművét látják, és lehetnek saját magánjárműveik is (`isCompanyVehicle: false`), amiket a cég nem lát. A cégtag csak a saját bejegyzéseit szerkesztheti. A szerepkört és a cégtagságot a backend minden kérésnél az adatbázisból ellenőrzi.
+**Jogosultságok röviden:** a magánszemély csak a saját járműveit látja. A céges felhasználók a cég összes járművét látják, és lehetnek saját magánjárműveik is (`isCompanyVehicle: false`), amiket a cég nem lát. A cégtag csak a saját bejegyzéseit (pl. tankolásait) szerkesztheti. A szerepkört és a cégtagságot a backend minden kérésnél az adatbázisból ellenőrzi.
 
 ## Tesztek
 

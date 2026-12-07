@@ -1,12 +1,14 @@
-import {Tabs} from 'expo-router';
+import {router, Tabs} from 'expo-router';
+import {Pressable, StyleSheet, View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 
 import {Icon} from '@/components/atoms/Icon';
-import {Spacing} from '@/constants/theme';
-import {useTheme} from '@/hooks/useTheme';
+import {Radius, Spacing} from '@/constants/theme';
+import {useTheme} from '@/hooks/common/useTheme';
 
-// Also fulsav: Jarmuvek es Profil. A teljes terv (Fooldal, +, Penzugy, Diagnozis)
-// a ui-terv.html-ben van; ide most csak a backenden mar kesz reszek kerultek.
+// Also fulsav: Jarmuvek, kozepen a + (uj bejegyzes), Profil. A teljes terv
+// (Fooldal, +, Penzugy, Diagnozis) a ui-terv.html-ben van; ide most csak a
+// backenden mar kesz reszek kerultek.
 export default function TabsLayout() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
@@ -37,6 +39,45 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="quick"
+        options={{
+          title: 'Új',
+          tabBarLabel: () => null,
+          tabBarAccessibilityLabel: 'Új bejegyzés',
+          // sajat gomb: nagy, kerek, a fulsav fole emelkedik, halvany gyuruvel
+          tabBarButton: (props) => (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={'Új bejegyzés'}
+              onPress={props.onPress}
+              style={styles.plusSlot}
+            >
+              <View
+                style={[
+                  styles.plusRing,
+                  {backgroundColor: theme.primarySoft, borderColor: theme.line},
+                ]}
+              >
+                <View style={[styles.plus, {backgroundColor: theme.primary}]}>
+                  <Icon
+                    name={{ios: 'plus', android: 'add', web: 'add'}}
+                    color={theme.onPrimary}
+                    size={30}
+                  />
+                </View>
+              </View>
+            </Pressable>
+          ),
+        }}
+        listeners={{
+          // nem a ful nyilik meg, hanem az "Uj bejegyzes" ablak a fulek folott
+          tabPress: (event) => {
+            event.preventDefault();
+            router.push('/add');
+          },
+        }}
+      />
+      <Tabs.Screen
         name="profile"
         options={{
           title: 'Profil',
@@ -55,3 +96,30 @@ export default function TabsLayout() {
     </Tabs>
   );
 }
+
+const styles = StyleSheet.create({
+  // a ful helye a savban: a gyuru a sav folott kezdodik, a + gomb kozepen van
+  plusSlot: {flex: 1, alignItems: 'center', justifyContent: 'flex-start'},
+  plusRing: {
+    width: 72,
+    height: 72,
+    marginTop: -38,
+    borderRadius: Radius.full,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  plus: {
+    width: 56,
+    height: 56,
+    borderRadius: Radius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+    // arnyek (iOS / web), elevation (Android)
+    shadowColor: '#000',
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
+    shadowOffset: {width: 0, height: 3},
+    elevation: 6,
+  },
+});

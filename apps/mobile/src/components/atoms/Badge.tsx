@@ -1,7 +1,7 @@
 import {StyleSheet, Text, View} from 'react-native';
 
 import {Radius, Spacing} from '@/constants/theme';
-import {useTheme} from '@/hooks/useTheme';
+import {useTheme} from '@/hooks/common/useTheme';
 
 type Tone = 'primary' | 'secondary' | 'neutral';
 

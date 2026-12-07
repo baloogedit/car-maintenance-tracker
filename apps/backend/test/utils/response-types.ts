@@ -45,10 +45,23 @@ export interface PushBody {
 }
 
 export interface PullBody {
-  changes: {Vehicle: SyncChangeBody[]};
+  changes: {Vehicle: SyncChangeBody[]; FuelLog: SyncChangeBody[]};
   cursor: number;
   hasMore: boolean;
   resetRequired: boolean;
   scope: string;
   serverNow: string;
+}
+
+export interface FuelLogBody {
+  id: string;
+  vehicleId: string;
+  createdByUserId: string;
+  date: string;
+  mileage: number;
+  quantity: number;
+  unit: string;
+  cost: number;
+  fuelType: string;
+  fullTank: boolean;
 }

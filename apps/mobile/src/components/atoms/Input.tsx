@@ -2,7 +2,7 @@ import type {ComponentRef, Ref} from 'react';
 import {StyleSheet, TextInput, type TextInputProps} from 'react-native';
 
 import {Radius, Spacing} from '@/constants/theme';
-import {useTheme} from '@/hooks/useTheme';
+import {useTheme} from '@/hooks/common/useTheme';
 
 interface InputProps extends TextInputProps {
   hasError?: boolean;

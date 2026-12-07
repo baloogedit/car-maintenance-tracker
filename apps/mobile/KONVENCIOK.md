@@ -4,7 +4,7 @@ Ez a fájl leírja, hogyan épül fel az `apps/mobile`, és milyen szabályok sz
 
 ## Alapelv: offline-first
 
-A képernyők **soha nem hívják közvetlenül a backendet** a szinkronizált adatokért (járművek, később tankolások, karbantartások). Mindig a helyi SQLite adatbázist olvassák és írják, a szerverrel a szinkron motor tartja a kapcsolatot:
+A képernyők **soha nem hívják közvetlenül a backendet** a szinkronizált adatokért (járművek, tankolások, később karbantartások). Mindig a helyi SQLite adatbázist olvassák és írják, a szerverrel a szinkron motor tartja a kapcsolatot:
 
 ```
 képernyő ──> hook ──> db/repositories ──> SQLite
@@ -26,21 +26,21 @@ src/
 ├── app/                         Expo Router útvonalak (a webshop pages/ mappájának megfelelője)
 │   ├── _layout.tsx              gyökér: téma, AuthInitializer, SyncInitializer
 │   ├── (auth)/                  login, register (csak kijelentkezve)
-│   └── (app)/                   belépve: (tabs)/ alsó fülsáv, vehicle/[vehicleId], vehicle-form
+│   └── (app)/                   belépve: (tabs)/ alsó fülsáv, vehicle/[vehicleId], vehicle-form, fuel-log-form, add
 ├── components/
 │   ├── atoms/                   legkisebb építőelemek: AppText, Button, Input, Card, Icon ...
-│   ├── molecules/               atomokból összerakott elemek: TextField, VehicleCard, SyncStatusPill ...
-│   ├── organisms/               nagyobb, önálló blokkok: ScreenContainer, SyncPanel, CompanyPanel ...
-│   └── forms/                   react-hook-form űrlapok: Form* mezők + <Téma>Forms/ almappák
+│   ├── molecules/               atomokból összerakott elemek, témánként (fields/, vehicle/, fuelLog/ ... common/)
+│   ├── organisms/               nagyobb, önálló blokkok, témánként (company/, sync/ ... common/: ScreenContainer)
+│   └── forms/                   react-hook-form űrlapok: fields/ (Form* mezők) + <Téma>Forms/ almappák
 ├── api/                         apiClient.ts (fetch, token, frissítés) + <téma>Api.ts
 ├── db/                          database.ts, migrations.ts, repositories/<x>Repository.ts
 ├── sync/                        syncEngine.ts (push + pull kör)
 ├── store/                       zustand store-ok: use<X>Store.ts
-├── hooks/                       képernyő-logika: use<X>.ts
-├── schemas/                     zod sémák: <X>Schema.ts
+├── hooks/                       képernyő-logika témánként: <téma>/use<X>.ts (common/: useTheme, useFormSubmit)
+├── schemas/                     zod sémák témánként: <téma>/<X>Schema.ts (common/: schemaUtils)
 ├── types/                       TypeScript típusok: <x>.types.ts
 ├── constants/                   állandók, téma, paletta, validációs korlátok és üzenetek
-└── utils/                       segédfüggvények és láthatatlan komponensek (AuthInitializer ...)
+└── utils/                       segédfüggvények; providers/: láthatatlan komponensek, storage/: tárolás
 ```
 
 ## Elnevezések
@@ -60,8 +60,8 @@ src/
 
 ## Szabályok
 
-1. **Az útvonal fájl vékony.** Az `app/` alatti fájl csak összerakja a képernyőt (fejléc, `ScreenContainer`, egy-két komponens). A logika a `hooks/use<X>.ts`-be kerül.
-2. **Atomic design.** Az atom nem importál molekulát, a molekula nem importál organizmust. Az űrlapmezők (`FormInput`, `FormSwitch`, `FormChoiceChips`) a `forms/` gyökerében vannak, a konkrét űrlapok témánként almappában (`forms/VehicleForms/VehicleForm.tsx`).
+1. **Az útvonal fájl vékony.** Az `app/` alatti fájl csak összerakja a képernyőt (fejléc, `ScreenContainer`, egy-két komponens). A logika a `hooks/<téma>/use<X>.ts`-be kerül.
+2. **Atomic design.** Az atom nem importál molekulát, a molekula nem importál organizmust. Az űrlapmezők (`FormInput`, `FormSwitch`, `FormChoiceChips`, `FormDateInput`) a `forms/fields/` alatt vannak, a konkrét űrlapok témánként almappában (`forms/VehicleForms/VehicleForm.tsx`).
 3. **Nincs gyűjtőfájl (`index.ts`).** Minden import a konkrét fájlra mutat, az `@/` alias-szal: `import {Button} from '@/components/atoms/Button'`. Egy mappán belül relatív import is jó (`./apiClient`).
 4. **Nevesített export**, kivéve az `app/` útvonalakat, ahol az Expo Router `export default`-ot vár.
 5. **Szinkronizált adat csak repositoryn keresztül.** A képernyő a `useLocalQuery`-vel olvas, és a repository függvényeivel ír. A repository minden írása egy tranzakcióban frissíti a táblát **és** az outboxot, majd `notifyLocalChange()`-dzsel jelez a szinkron motornak.
@@ -70,24 +70,36 @@ src/
 8. **Űrlap = zod séma + react-hook-form.** A korlátok a `constants/validation.constants.ts`-ben, a hibaüzenetek a `constants/validationMessages.ts`-ben vannak, és egyeznek a backend korlátaival.
 9. **Színek csak a témából.** Komponensben nincs beégetett szín: `useTheme()` és a `constants/theme.ts` (emerald = elsődleges, sky = másodlagos, slate = semleges). Világos és sötét témában is ellenőrizni kell.
 10. **Szöveg a felületen magyarul, ékezettel.** Kommentek magyarul, ékezet nélkül, és arról szólnak, _miért_ van valami így.
-11. **Natív csomag** csak `npx expo install <csomag>`-gal kerülhet be (az SDK-hoz illő verziót választja). Natív csomag után új dev client build kell (`eas build --profile development --platform android`); sima JS-változásnál nem.
-12. **Megerősítés saját ablakkal.** Törlés, kilépés vagy mentetlen űrlap elhagyása előtt a `confirmAction(cím, üzenet, gomb)` (`utils/confirm.ts`) kérdez, ami a `ConfirmDialog`-ot nyitja (`components/organisms/ConfirmDialog.tsx` + `store/useConfirmStore.ts`, a gyökér `_layout`-ban egyszer kirajzolva). `Alert.alert` csak a `showError`-ban marad. Módosított űrlapnál a hook `usePreventRemove`-val kér megerősítést (a `useVehicleForm.ts` a minta).
+11. **Natív csomag** csak `npx expo install <csomag>`-gal kerülhet be (az SDK-hoz illő verziót választja). Natív csomag után új dev client build kell (`npx eas-cli@latest build --profile development --platform android`); sima JS-változásnál nem.
+12. **Megerősítés saját ablakkal.** Törlés, kilépés vagy mentetlen űrlap elhagyása előtt a `confirmAction(cím, üzenet, gomb)` (`utils/confirm.ts`) kérdez, ami a `ConfirmDialog`-ot nyitja (`components/organisms/common/ConfirmDialog.tsx` + `store/useConfirmStore.ts`, a gyökér `_layout`-ban egyszer kirajzolva). `Alert.alert` csak a `showError`-ban marad. Módosított űrlapnál a hook `usePreventRemove`-val kér megerősítést (a `hooks/vehicle/useVehicleForm.ts` a minta).
 13. **Formázás és importsorrend:** a Prettier és az ESLint dönt. Commit előtt a gyökérből `npm run lint`, `npm run typecheck`, `npm run format:check`.
+14. **Dátum az űrlapon** mindig a `FormDateInput` (a `DateField` natív választót nyit Androidon és iOS-en, weben `<input type="date">`). Az érték `ÉÉÉÉ-HH-NN` szöveg, a `fromDateInput` és a `toDateInput` alakítja át (`utils/formatters.ts`), a megjelenítés a `formatDate`.
+15. **Szerkesztés-jogosultság** a felületen csak a `utils/permissions.ts`-ből (`canEditVehicle`, `canEditEntry`). Ez a backend `vehicle-access.policy.ts` szabályait tükrözi, és csak azt dönti el, mutassunk-e gombot; a végső döntés a szerveré.
+16. **Legfeljebb 10 fájl egy mappában.** Ha egy mappában 10 fájl lesz, témánként almappákra bontjuk (a fenti témanevekkel). A témához kötött mappák (`hooks/`, `components/molecules/`, `components/organisms/`, `schemas/`) eleve témánként vannak, új téma = új almappa. Áthelyezésnél az importok az `@/` alias miatt egy keresés-csere paranccsal frissíthetők, utána az `apps/mobile`-ban `npm run lint -- --fix` rendezi az importsorrendet.
 
 ## Új képernyő hozzáadása
 
 1. Útvonal fájl az `app/(app)/` alá (fül esetén az `app/(app)/(tabs)/` alá, és a `(tabs)/_layout.tsx`-ben egy új `Tabs.Screen`).
-2. A logika egy új `hooks/use<X>.ts`-be.
-3. A felület meglevő atomokból és molekulákból; ha új elem kell, az a megfelelő `components/` szintre.
+2. A logika egy új `hooks/<téma>/use<X>.ts`-be (új témánál új almappa).
+3. A felület meglevő atomokból és molekulákból; ha új elem kell, az a megfelelő `components/` szint témamappájába kerül.
 
-## Új szinkronizált tábla (pl. tankolások)
+## Új bejegyzésfajta (szerviz, biztosítás ...)
+
+A jármű adatlapján a bejegyzések szűrője és a középső + fül „Új bejegyzés” ablaka ugyanabból a listából épül.
+
+1. `constants/EntryTypes.ts`: új érték az `EntryType`-ba, az `ENTRY_TYPES`-ba és az `ENTRY_TYPE_LABELS`, `ENTRY_TYPE_ICONS` táblákba; ha még nem kész, az `ENTRY_TYPES_SOON`-ba is.
+2. `app/(app)/add.tsx`: egy új `EntryOption` sor, ami az űrlap útvonalát nyitja (a jármű kiválasztását a `useAddEntry` végzi).
+3. `app/(app)/vehicle/[vehicleId].tsx`: a szűrő új ágában a bejegyzések panelje (a `components/organisms/fuelLog/FuelLogPanel.tsx` a minta).
+4. Az űrlap útvonala (`<x>-form.tsx`) modalként az `app/(app)/_layout.tsx`-ben.
+
+## Új szinkronizált tábla (minta: a `fuel_log` tábla)
 
 A backend oldali párja a backend `KONVENCIOK.md` „Új szinkronizált tábla” része.
 
 1. `types/<x>.types.ts`: a képernyők típusa és a beviteli típus (`FuelLog`, `FuelLogInput`).
 2. `db/migrations.ts`: **új elem a tömb végére** (`CREATE TABLE fuel_log ...`, ugyanazokkal a szinkron mezőkkel: `clientUpdatedAt`, `version`, `deletedAt`). A már kiadott migrációkat nem módosítjuk.
-3. `db/repositories/<x>Repository.ts`: list/get/create/update/delete (outboxszal), valamint `apply<X>FromServer` és `mark<X>Synced` (a `vehicleRepository.ts` a minta).
+3. `db/repositories/<x>Repository.ts`: list/get/create/update/delete (outboxszal), valamint `apply<X>FromServer`, `mark<X>Synced` és `clearSynced<X>` (a `vehicleRepository.ts` és a `fuelLogRepository.ts` a minta).
 4. `types/sync.types.ts`: a `SyncEntity` új értéke (`'FuelLog'`) és a push `data` típusa.
-5. `sync/syncEngine.ts`: új sor az `APPLY_SERVER_ROW` és a `MARK_SYNCED` táblában, és az `ENTITY_ORDER`-be a szülő (`Vehicle`) **után**.
-6. `schemas/<X>Schema.ts`, `hooks/use<X>Form.ts`, `components/forms/<X>Forms/<X>Form.tsx`, és az útvonal(ak).
+5. `sync/syncEngine.ts`: új sor az `APPLY_SERVER_ROW` és a `MARK_SYNCED` táblában, és az `ENTITY_ORDER`-be a szülő (`Vehicle`) **után**. A `pullChanges`-ben a `since === 0` ágba kerüljön a `clearSynced<X>` hívása is: teljes letöltéskor a szinkronizált helyi sorok eldobódnak, így nem maradnak meg azok, amiket a felhasználó már nem lát (pl. cégből kilépés után).
+6. `schemas/<téma>/<X>Schema.ts`, `hooks/<téma>/use<X>Form.ts`, `components/forms/<X>Forms/<X>Form.tsx`, a lista elemei (`molecules/<téma>/`, `organisms/<téma>/`), és az útvonal(ak).
 7. Teszt: offline létrehozás → online szinkron → a backend adatbázisában is megjelenik (lásd az utmutató 18. lépését).

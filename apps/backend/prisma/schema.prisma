@@ -71,6 +71,7 @@ model FuelType {
   code     String    @id @db.NVarChar(32)
   name     String    @db.NVarChar(100)
   vehicles Vehicle[]
+  fuelLogs FuelLog[]
 }
 
 model MaintenanceType {
@@ -308,6 +309,10 @@ model MaintenancePrediction {
 
 // ---------- UZEMANYAG ----------
 
+// fuelType: mit tankolt (nem a jarmu tipusa). LPG-s autonal benzin es gaz is
+// lehet, hibridnel benzin es aram, hogy a fogyasztas kulon szamolhato legyen.
+// Az engedelyezett parokat a shared/policies/fuel-log.policy.ts adja; a unit
+// ebbol kovetkezik (ELECTRIC = KWH, minden mas LITER).
 model FuelLog {
   id              String  @id @default(uuid())
   vehicleId       String
@@ -315,14 +320,16 @@ model FuelLog {
   createdByUserId String
   createdBy       User    @relation(fields: [createdByUserId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
-  date     DateTime
-  mileage  Int
-  quantity Decimal  @db.Decimal(8, 2)
-  unit     String   @default("LITER") @db.NVarChar(32) // -> FuelUnit
-  unitRef  FuelUnit @relation(fields: [unit], references: [code], onDelete: NoAction, onUpdate: NoAction)
-  cost     Decimal  @db.Decimal(10, 2)
-  fullTank Boolean  @default(true)
-
+  date        DateTime
+  mileage     Int
+  quantity    Decimal  @db.Decimal(8, 2)
+  unit        String   @default("LITER") @db.NVarChar(32) // -> FuelUnit
+  unitRef     FuelUnit @relation(fields: [unit], references: [code], onDelete: NoAction, onUpdate: NoAction)
+  cost        Decimal  @db.Decimal(10, 2)
+  fullTank    Boolean  @default(true)
+  fuelType    String   @db.NVarChar(32) // -> FuelType
+  fuelTypeRef FuelType @relation(fields: [fuelType], references: [code], onDelete: NoAction, onUpdate: NoAction)
+  
   // szinkron
   clientUpdatedAt        DateTime                 @default(now())
   version                Unsupported("timestamp") @default(dbgenerated())

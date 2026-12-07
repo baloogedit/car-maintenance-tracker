@@ -1,6 +1,7 @@
 import {Module} from '@nestjs/common';
 
 import {VehicleModule} from '../vehicle/vehicle.module';
+import {FuelLogSyncHandler} from './handlers/fuel-log/fuel-log-sync.handler';
 import {SyncHandlerRegistry} from './handlers/sync-handler.registry';
 import {VehicleSyncHandler} from './handlers/vehicle/vehicle-sync.handler';
 import {SyncPullService} from './pull/sync-pull.service';
@@ -11,6 +12,12 @@ import {SyncController} from './sync.controller';
 @Module({
   imports: [VehicleModule],
   controllers: [SyncController],
-  providers: [SyncPushService, SyncPullService, SyncHandlerRegistry, VehicleSyncHandler],
+  providers: [
+    SyncPushService,
+    SyncPullService,
+    SyncHandlerRegistry,
+    VehicleSyncHandler,
+    FuelLogSyncHandler,
+  ],
 })
 export class SyncModule {}

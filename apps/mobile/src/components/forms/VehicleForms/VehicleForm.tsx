@@ -2,13 +2,13 @@ import {StyleSheet, View} from 'react-native';
 
 import {Button} from '@/components/atoms/Button';
 import {ErrorText} from '@/components/atoms/ErrorText';
-import {FormChoiceChips} from '@/components/forms/FormChoiceChips';
-import {FormInput} from '@/components/forms/FormInput';
-import {FormSwitch} from '@/components/forms/FormSwitch';
+import {FormChoiceChips} from '@/components/forms/fields/FormChoiceChips';
+import {FormInput} from '@/components/forms/fields/FormInput';
+import {FormSwitch} from '@/components/forms/fields/FormSwitch';
 import {FUEL_TYPE_OPTIONS} from '@/constants/FuelTypes';
 import {Spacing} from '@/constants/theme';
 import {VIN_LENGTH} from '@/constants/validation.constants';
-import {useVehicleForm} from '@/hooks/useVehicleForm';
+import {useVehicleForm} from '@/hooks/vehicle/useVehicleForm';
 
 // A "Kovetkezo" gomb a billentyuzeten a kovetkezo mezore ugrik, a billentyuzet nyitva marad.
 const NEXT = {returnKeyType: 'next', submitBehavior: 'submit'} as const;

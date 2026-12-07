@@ -1,7 +1,7 @@
 import {Button} from '@/components/atoms/Button';
 import {ErrorText} from '@/components/atoms/ErrorText';
-import {FormInput} from '@/components/forms/FormInput';
-import {useLoginForm} from '@/hooks/useLoginForm';
+import {FormInput} from '@/components/forms/fields/FormInput';
+import {useLoginForm} from '@/hooks/user/useLoginForm';
 
 export function UserLoginForm() {
   const {control, setFocus, onSubmit, isSubmitting, serverError} = useLoginForm();

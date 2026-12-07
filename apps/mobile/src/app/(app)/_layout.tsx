@@ -1,12 +1,12 @@
 import {Redirect, Stack} from 'expo-router';
 import {ActivityIndicator, StyleSheet, View} from 'react-native';
 
-import {useTheme} from '@/hooks/useTheme';
+import {useTheme} from '@/hooks/common/useTheme';
 import {useAuthStore} from '@/store/useAuthStore';
 import {useSyncStore} from '@/store/useSyncStore';
-import {SyncInitializer} from '@/utils/SyncInitializer';
+import {SyncInitializer} from '@/utils/providers/SyncInitializer';
 
-// A bejelentkezett resz: a fulek, folottuk a jarmu adatlapja es az urlap (modal).
+// A bejelentkezett resz: a fulek, folottuk a jarmu adatlapja es az urlapok (modal).
 // A SyncInitializer megnyitja a felhasznalo helyi adatbazisat; amig ez tart, toltojel.
 export default function AppLayout() {
   const status = useAuthStore((state) => state.status);
@@ -24,6 +24,11 @@ export default function AppLayout() {
           <Stack.Screen name="(tabs)" options={{headerShown: false}} />
           <Stack.Screen name="vehicle/[vehicleId]" options={{title: 'Jármű'}} />
           <Stack.Screen name="vehicle-form" options={{presentation: 'modal', title: 'Új jármű'}} />
+          <Stack.Screen
+            name="fuel-log-form"
+            options={{presentation: 'modal', title: 'Új tankolás'}}
+          />
+          <Stack.Screen name="add" options={{presentation: 'modal', title: 'Új bejegyzés'}} />
         </Stack>
       ) : (
         <View style={[styles.loading, {backgroundColor: theme.background}]}>

@@ -1,8 +1,8 @@
 import {Button} from '@/components/atoms/Button';
 import {ErrorText} from '@/components/atoms/ErrorText';
-import {FormInput} from '@/components/forms/FormInput';
+import {FormInput} from '@/components/forms/fields/FormInput';
 import {PASSWORD_MIN_LENGTH} from '@/constants/validation.constants';
-import {useRegistrationForm} from '@/hooks/useRegistrationForm';
+import {useRegistrationForm} from '@/hooks/user/useRegistrationForm';
 
 const NEXT = {returnKeyType: 'next', submitBehavior: 'submit'} as const;
 

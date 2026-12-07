@@ -110,10 +110,10 @@ const vehicles = [
   {
     owner: 1,
     make: 'Toyota',
-    model: 'Corolla',
+    model: 'RAV4',
     year: 2021,
-    engine: '1.8 Hybrid',
-    fuel: 'HYBRID',
+    engine: '2.5 Plug-in Hybrid',
+    fuel: 'PLUGIN_HYBRID',
     plate: 'TYC-003',
     bought: '2021-09-30',
     startKm: 21000,
@@ -233,9 +233,25 @@ const KM_PER_MONTH: Record<string, number> = {
   GASOLINE: 900,
   DIESEL: 2200,
   HYBRID: 1800,
+  PLUGIN_HYBRID: 1500,
   ELECTRIC: 1300,
   LPG: 2500,
 };
+
+// Mit tankolt az n. alkalommal: a sima hibrid mindig benzint, a plug-in hibrid
+// felvaltva aramot es benzint, az LPG-s auto minden negyedik alkalommal benzint.
+function fuelLogTypeOf(vehicleFuel: string, n: number): string {
+  if (vehicleFuel === 'HYBRID') return 'GASOLINE';
+  if (vehicleFuel === 'PLUGIN_HYBRID') return n % 2 === 0 ? 'ELECTRIC' : 'GASOLINE';
+  if (vehicleFuel === 'LPG' && n % 4 === 3) return 'GASOLINE';
+  return vehicleFuel;
+}
+
+// Liter vagy kWh; a plug-in hibrid akkuja kicsi (kb. 18 kWh).
+function fuelQuantityOf(vehicleFuel: string, fuelType: string): number {
+  if (fuelType !== 'ELECTRIC') return randInt(28, 62) + randInt(0, 99) / 100;
+  return vehicleFuel === 'PLUGIN_HYBRID' ? randInt(8, 17) : randInt(30, 70);
+}
 
 const OPERATION_COSTS: Record<string, [number, number]> = {
   OIL_CHANGE: [250, 500],
@@ -376,6 +392,7 @@ async function main() {
     unit: string;
     cost: number;
     fullTank: boolean;
+    fuelType: string;
   }[] = [];
   const insurances: {
     vehicleId: string;
@@ -458,11 +475,21 @@ async function main() {
     for (let day = 0; day <= 540; day += randInt(12, 26)) {
       const km = Math.round(monthlyKm * (day === 0 ? 0 : randInt(35, 65) / 100));
       mileage += km;
-      const isElectric = v.fuel === 'ELECTRIC';
-      const quantity = isElectric ? randInt(30, 70) : randInt(28, 62) + randInt(0, 99) / 100;
-      const unitPrice = isElectric ? 1.6 : v.fuel === 'LPG' ? 3.6 : v.fuel === 'DIESEL' ? 7.3 : 7.1; // RON / l vagy kWh
+      // RON / liter vagy kWh
+      const UNIT_PRICE_RON: Record<string, number> = {
+        GASOLINE: 7.1,
+        DIESEL: 7.3,
+        LPG: 3.6,
+        ELECTRIC: 1.6,
+      };
+      // mit tankolt: a hibrid benzint, az LPG-s auto minden negyedik alkalommal benzint
+      const fuelType = fuelLogTypeOf(v.fuel, fuelCount);
+      const isElectric = fuelType === 'ELECTRIC';
+      const quantity = fuelQuantityOf(v.fuel, fuelType);
+      const unitPrice = UNIT_PRICE_RON[fuelType];
       fuelLogs.push({
         vehicleId,
+        fuelType,
         createdByUserId: author(fuelCount++),
         date: addDays(historyStart, day),
         mileage,

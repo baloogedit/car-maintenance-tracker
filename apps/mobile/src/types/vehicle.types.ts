@@ -1,4 +1,4 @@
-export type FuelType = 'GASOLINE' | 'DIESEL' | 'ELECTRIC' | 'HYBRID' | 'LPG';
+export type FuelType = 'GASOLINE' | 'DIESEL' | 'ELECTRIC' | 'HYBRID' | 'PLUGIN_HYBRID' | 'LPG';
 
 // Egy jarmu, ahogy a kepernyok latjak (a helyi SQLite-bol).
 export interface Vehicle {
