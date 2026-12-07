@@ -28,6 +28,7 @@ export default function AppLayout() {
             name="fuel-log-form"
             options={{presentation: 'modal', title: 'Új tankolás'}}
           />
+          <Stack.Screen name="add" options={{presentation: 'modal', title: 'Új bejegyzés'}} />
         </Stack>
       ) : (
         <View style={[styles.loading, {backgroundColor: theme.background}]}>

@@ -1,12 +1,14 @@
-import {Tabs} from 'expo-router';
+import {router, Tabs} from 'expo-router';
+import {StyleSheet, View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 
 import {Icon} from '@/components/atoms/Icon';
-import {Spacing} from '@/constants/theme';
+import {Radius, Spacing} from '@/constants/theme';
 import {useTheme} from '@/hooks/useTheme';
 
-// Also fulsav: Jarmuvek es Profil. A teljes terv (Fooldal, +, Penzugy, Diagnozis)
-// a ui-terv.html-ben van; ide most csak a backenden mar kesz reszek kerultek.
+// Also fulsav: Jarmuvek, kozepen a + (uj bejegyzes), Profil. A teljes terv
+// (Fooldal, +, Penzugy, Diagnozis) a ui-terv.html-ben van; ide most csak a
+// backenden mar kesz reszek kerultek.
 export default function TabsLayout() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
@@ -37,6 +39,30 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="quick"
+        options={{
+          title: 'Új',
+          tabBarLabel: () => null,
+          tabBarAccessibilityLabel: 'Új bejegyzés',
+          tabBarIcon: () => (
+            <View style={[styles.plus, {backgroundColor: theme.primary}]}>
+              <Icon
+                name={{ios: 'plus', android: 'add', web: 'add'}}
+                color={theme.onPrimary}
+                size={22}
+              />
+            </View>
+          ),
+        }}
+        listeners={{
+          // nem a ful nyilik meg, hanem az "Uj bejegyzes" ablak a fulek folott
+          tabPress: (event) => {
+            event.preventDefault();
+            router.push('/add');
+          },
+        }}
+      />
+      <Tabs.Screen
         name="profile"
         options={{
           title: 'Profil',
@@ -55,3 +81,14 @@ export default function TabsLayout() {
     </Tabs>
   );
 }
+
+const styles = StyleSheet.create({
+  // a + kiemelt, kerek gomb a ful kozepen
+  plus: {
+    width: 36,
+    height: 36,
+    borderRadius: Radius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});
