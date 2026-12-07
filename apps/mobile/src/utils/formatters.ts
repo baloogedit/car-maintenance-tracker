@@ -6,6 +6,11 @@ export function vehicleTitle(vehicle: Vehicle): string {
   return `${vehicle.make} ${vehicle.model}`;
 }
 
+// Rovid cim a jarmu adatlapjanak fejlecebe: a rendszam, ha nincs, a marka es tipus.
+export function vehicleShortTitle(vehicle: Vehicle): string {
+  return vehicle.licensePlate ?? vehicleTitle(vehicle);
+}
+
 export function formatMileage(km: number): string {
   return `${km.toLocaleString('hu-HU')} km`;
 }
