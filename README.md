@@ -63,12 +63,12 @@ Minden funkció saját mappát kap, `dto/input`, `dto/output` és `mapper/` alma
 ```
 apps/mobile/src/
 ├── app/          Expo Router útvonalak: (auth)/ belépés, (app)/(tabs)/ alsó fülsáv, jármű adatlap, űrlapok, új bejegyzés ablak
-├── components/   atoms/, molecules/, organisms/, forms/ (atomic design)
+├── components/   atoms/, molecules/, organisms/, forms/ (atomic design, témánként almappákkal)
 ├── api/          REST kliens (token, automatikus frissítés) és témánkénti API modulok
 ├── db/           SQLite: migrációk és repositoryk (a képernyők csak ezt olvassák)
 ├── sync/         szinkron motor: outbox push, majd pull a kurzor óta
 ├── store/        zustand store-ok (belépés, szinkron állapot, téma)
-├── hooks/        képernyő-logika
+├── hooks/        képernyő-logika, témánként (vehicle/, fuelLog/, company/ ...)
 └── schemas/, types/, constants/, utils/
 ```
 
