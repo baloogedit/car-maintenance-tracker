@@ -7,6 +7,7 @@ import {Card} from '@/components/atoms/Card';
 import {ErrorText} from '@/components/atoms/ErrorText';
 import {Label} from '@/components/atoms/Label';
 import {InfoRow} from '@/components/molecules/InfoRow';
+import {FuelLogPanel} from '@/components/organisms/FuelLogPanel';
 import {ScreenContainer} from '@/components/organisms/ScreenContainer';
 import {FUEL_TYPE_LABELS} from '@/constants/FuelTypes';
 import {useVehicleDetails} from '@/hooks/useVehicleDetails';
@@ -45,10 +46,11 @@ export default function VehicleDetailScreen() {
             <InfoRow label="Alvázszám (VIN)" value={vehicle.vin} />
             <InfoRow label="Felvéve" value={formatDate(vehicle.createdAt)} />
           </Card>
+          <FuelLogPanel vehicle={vehicle} />
           <Card>
             <Label>Hamarosan</Label>
             <AppText variant="muted">
-              Tankolások, szervizek, biztosítás és rovinieta, előrejelzések, OBD2 diagnózis.
+              Szervizek, biztosítás és rovinieta, előrejelzések, OBD2 diagnózis.
             </AppText>
           </Card>
           {canEdit ? (
