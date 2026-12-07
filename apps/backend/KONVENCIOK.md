@@ -12,6 +12,7 @@ src/
 ├── app.module.ts                a modulfa gyökere: itt veszünk fel minden feature modult
 ├── auth/                        belépés: dto/input, dto/output, mapper/, token/
 ├── company/                     cégek: létrehozás, csatlakozás kóddal; membership/: kilépés, tagok kezelése
+├── fuel-log/                    tankolások: dto/input, dto/output, mapper/ (a /vehicles/:vehicleId/fuel-logs alatt)
 ├── health/                      GET /health
 ├── vehicle/                     járművek: dto/input, dto/output, mapper/, deletion/
 ├── sync/                        offline szinkron: push/, pull/, handlers/ (táblánként egy handler)
@@ -28,7 +29,7 @@ src/
     ├── modules/
     │   ├── access/              AccessService (jogosultság-ellenőrzés)
     │   └── db/                  PrismaService
-    ├── policies/                tiszta jogosultsági szabályok
+    ├── policies/                tiszta szabályok adatbázis nélkül: jogosultság, szinkron, tankolható üzemanyag
     └── utils/
 test/
 ├── utils/                       közös e2e segédek (alkalmazás indítása, belépés, seed felhasználók)
@@ -37,7 +38,7 @@ test/
 
 ### Egy feature modul felépítése
 
-Minden üzleti funkció (pl. `vehicle`, később `fuel-log`, `maintenance`, `sync`) saját, **egyes számú** mappát kap, mindig ugyanazzal a szerkezettel:
+Minden üzleti funkció (pl. `vehicle`, `fuel-log`, `sync`, később `maintenance`) saját, **egyes számú** mappát kap, mindig ugyanazzal a szerkezettel:
 
 ```
 <feature>/
@@ -85,8 +86,9 @@ Csak azokat az almappákat kell létrehozni, amelyekre ténylegesen szükség va
 10. **Típusos importok a dekorált paramétereknél.** Ha egy interfész vagy Prisma típus dekorált paraméterben szerepel, `import type`-pal importáljuk, különben a TypeScript `isolatedModules` módban hibát jelez.
 11. **Kommentek** magyarul, ékezet nélkül, és arról szólnak, _miért_ van valami így, nem arról, hogy mit csinál a kód.
 12. **Formázás és importsorrend:** a Prettier és az ESLint (`simple-import-sort`) dönt. Mentés előtt `npm run lint` és `npm run format`.
+13. **Egy szabály, két belépési pont.** Amit a REST végpont és a szinkron is ellenőriz (pl. mit lehet tankolni egy járműbe), az egyetlen tiszta függvény a `shared/policies/` alatt (`fuel-log.policy.ts`), és a service meg a szinkron handler is azt hívja. Így a két út nem térhet el egymástól.
 
-## Új funkció hozzáadása (pl. tankolások)
+## Új funkció hozzáadása (minta: a `fuel-log/` modul)
 
 1. Hozd létre a `src/fuel-log/` mappát a fenti szerkezettel: `dto/input/`, `dto/output/`, `mapper/`, `fuel-log.controller.ts`, `fuel-log.service.ts`, `fuel-log.module.ts`.
 2. A korlátokat tedd a `shared/constants/fuel-log.constants.ts`-be.
@@ -96,7 +98,7 @@ Csak azokat az almappákat kell létrehozni, amelyekre ténylegesen szükség va
 6. Vedd fel a modult az `app.module.ts` `imports` listájába.
 7. Írj egy `test/fuel-logs.e2e-spec.ts` fájlt a `test/utils` segédeivel.
 
-## Új szinkronizált tábla (pl. tankolások a `/sync`-ben)
+## Új szinkronizált tábla (minta: a `FuelLog` handler a `/sync`-ben)
 
 A táblafüggő szinkron kód a `sync/handlers/<x>/<x>-sync.handler.ts` fájlba kerül (utótag: `.handler`), a handlereket a `sync/handlers/sync-handler.registry.ts` gyűjti össze (utótag: `.registry`).
 
