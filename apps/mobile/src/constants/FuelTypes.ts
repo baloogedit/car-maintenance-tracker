@@ -6,6 +6,7 @@ export const FUEL_TYPE_LABELS: Record<FuelType, string> = {
   DIESEL: 'Dízel',
   ELECTRIC: 'Elektromos',
   HYBRID: 'Hibrid',
+  PLUGIN_HYBRID: 'Plug-in hibrid',
   LPG: 'Benzin + LPG',
 };
 
@@ -34,7 +35,8 @@ export const FUEL_LOG_TYPES_BY_VEHICLE: Record<FuelType, FuelLogFuelType[]> = {
   GASOLINE: ['GASOLINE'],
   DIESEL: ['DIESEL'],
   ELECTRIC: ['ELECTRIC'],
-  HYBRID: ['GASOLINE', 'ELECTRIC'],
+  HYBRID: ['GASOLINE'],
+  PLUGIN_HYBRID: ['GASOLINE', 'ELECTRIC'],
   LPG: ['LPG', 'GASOLINE'],
 };
 

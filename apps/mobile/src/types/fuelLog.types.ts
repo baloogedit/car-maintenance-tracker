@@ -1,7 +1,8 @@
 import type {FuelType} from './vehicle.types';
 
-// Ami tankolhato: a HYBRID jarmutipus, nem uzemanyag (benzint vagy aramot kap).
-export type FuelLogFuelType = Exclude<FuelType, 'HYBRID'>;
+// Ami tankolhato: a HYBRID es a PLUGIN_HYBRID jarmutipus, nem uzemanyag
+// (a HYBRID csak benzint, a PLUGIN_HYBRID benzint vagy aramot kaphat)
+export type FuelLogFuelType = Exclude<FuelType, 'HYBRID' | 'PLUGIN_HYBRID'>;
 export type FuelUnit = 'LITER' | 'KWH' | 'GALLON';
 
 // Egy tankolas, ahogy a kepernyok latjak (a helyi SQLite-bol).
