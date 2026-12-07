@@ -8,6 +8,7 @@ import {notifyLocalChange} from '@/sync/syncEngine';
 import {confirmAction, showError} from '@/utils/confirm';
 import {errorMessage} from '@/utils/errorMessage';
 import {vehicleTitle} from '@/utils/formatters';
+import {canEditVehicle} from '@/utils/permissions';
 
 import {useLocalQuery} from './useLocalQuery';
 
@@ -31,10 +32,7 @@ export function useVehicleDetails(vehicleId: string) {
   }, [isCompanyVehicle]);
 
   // Ugyanaz a szabaly, mint a backenden: a tulaj vagy a ceg adminja szerkeszthet.
-  const canEdit =
-    !!vehicle &&
-    (vehicle.ownerUserId === user.id ||
-      (user.role === 'COMPANY_ADMIN' && vehicle.companyId === user.companyId));
+  const canEdit = !!vehicle && canEditVehicle(user, vehicle);
 
   const remove = useCallback(async () => {
     if (!vehicle) {
