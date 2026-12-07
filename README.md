@@ -79,7 +79,7 @@ Az app **offline-first**: minden változás először a helyi SQLite-ba és az o
 - SQL Server 2025 Express (lokálisan telepítve, vagy elérhető instance)
 - Android telefon fejlesztői módban (USB hibakereséssel) vagy Android Studio emulátor
 - Android Studio SDK Platform-Tools (`adb`), a `platform-tools` mappa a `PATH`-ban
-- Expo fiók és EAS CLI (`npm install -g eas-cli`) a dev client buildhez
+- Expo fiók és EAS CLI (`npx eas-cli@latest`, telepítés nélkül) a dev client buildhez
 
 ## Telepítés
 
@@ -113,8 +113,8 @@ Az app nem Expo Go-ban, hanem saját **development buildben** (dev client) fut, 
 1. **Dev client build** (csak először, és ha új natív csomag kerül be). Az `apps/mobile` mappában:
 
    ```bash
-   eas build --profile development --platform android
-   eas build:run --platform android --latest   # emulátorra telepíti
+   npx eas-cli@latest build --profile development --platform android
+   npx eas-cli@latest build:run --platform android --latest #emulátorra telepítés
    ```
 
    Fizikai telefonra: az expo.dev build oldaláról töltsd le az `.apk`-t, majd `adb install -r <fájl>.apk` (vagy olvasd be a build oldalán lévő QR-kódot a telefonnal).
