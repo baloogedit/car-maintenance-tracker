@@ -1,5 +1,7 @@
 import {ClassConstructor, plainToInstance} from 'class-transformer';
-import {validate, ValidationError} from 'class-validator';
+import {validate} from 'class-validator';
+
+import {collectMessages} from '../errors/validation-errors.util';
 
 // Ugyanaz az ellenorzes, amit a globalis ValidationPipe vegez (whitelist +
 // transform), de kezzel hivhato: a szinkron push a mutationok data mezojet igy
@@ -12,11 +14,4 @@ export async function validateDto<T extends object>(
   const errors = await validate(value, {whitelist: true});
   if (errors.length === 0) return {value};
   return {error: collectMessages(errors).join('; ')};
-}
-
-function collectMessages(errors: ValidationError[]): string[] {
-  return errors.flatMap((e) => [
-    ...Object.values(e.constraints ?? {}),
-    ...collectMessages(e.children ?? []),
-  ]);
 }
