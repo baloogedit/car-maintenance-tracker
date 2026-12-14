@@ -1,8 +1,9 @@
 import {Alert, Platform} from 'react-native';
 
+import i18n from '@/i18n/i18n';
 import {useConfirmStore} from '@/store/useConfirmStore';
 
-// Megerosito kerdes sajat ablakkal (components/organisms/ConfirmDialog.tsx, a gyoker
+// Megerosito kerdes sajat ablakkal (components/organisms/common/ConfirmDialog.tsx, a gyoker
 // _layout-ban). true = a felhasznalo megerositette, false = Mege / hatter / vissza.
 export function confirmAction(
   title: string,
@@ -19,5 +20,5 @@ export function showError(message: string) {
     window.alert(message);
     return;
   }
-  Alert.alert('Hiba', message);
+  Alert.alert(i18n.t('common.error'), message);
 }

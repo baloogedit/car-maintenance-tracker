@@ -20,6 +20,7 @@ import {
   clearSyncedVehicles,
   markVehicleSynced,
 } from '@/db/repositories/vehicleRepository';
+import i18n from '@/i18n/i18n';
 import {useSyncStore} from '@/store/useSyncStore';
 import type {PushResult, ServerRow, SyncEntity} from '@/types/sync.types';
 import {errorMessage} from '@/utils/errorMessage';
@@ -181,7 +182,7 @@ async function applyPushResult(entry: OutboxEntry, result: PushResult): Promise<
       return true;
     case 'REJECTED_INVALID':
       // nem probaljuk ujra magatol; a felhasznalo latja a Profil > Szinkron kartyan
-      await markFailed(db, entry.mutationId, result.error?.message ?? 'A szerver elutasította.');
+      await markFailed(db, entry.mutationId, result.error?.message ?? i18n.t('sync.rejected'));
       return true;
     case 'DEFERRED':
       await releaseInFlight(db, entry.mutationId);
