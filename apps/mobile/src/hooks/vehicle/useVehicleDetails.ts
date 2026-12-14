@@ -1,5 +1,6 @@
 import {router} from 'expo-router';
 import {useCallback, useEffect, useState} from 'react';
+import {useTranslation} from 'react-i18next';
 
 import {companyApi} from '@/api/companyApi';
 import {deleteVehicle, getVehicle} from '@/db/repositories/vehicleRepository';
@@ -12,6 +13,7 @@ import {vehicleTitle} from '@/utils/formatters';
 import {canEditVehicle} from '@/utils/permissions';
 
 export function useVehicleDetails(vehicleId: string) {
+  const {t} = useTranslation();
   const user = useCurrentUser();
   const [deleting, setDeleting] = useState(false);
   const [companyName, setCompanyName] = useState<string | null>(null);
@@ -38,9 +40,9 @@ export function useVehicleDetails(vehicleId: string) {
       return;
     }
     const ok = await confirmAction(
-      'Jármű törlése',
-      `Biztosan törlöd: ${vehicleTitle(vehicle)}? A hozzá tartozó bejegyzések is törlődnek.`,
-      'Törlés',
+      t('vehicle.delete'),
+      t('vehicle.deleteConfirm', {title: vehicleTitle(vehicle)}),
+      t('common.delete'),
     );
     if (!ok) {
       return;
@@ -54,7 +56,7 @@ export function useVehicleDetails(vehicleId: string) {
       setDeleting(false);
       showError(errorMessage(e));
     }
-  }, [vehicle]);
+  }, [vehicle, t]);
 
   return {vehicle, companyName, error, canEdit, deleting, deleteVehicle: remove};
 }

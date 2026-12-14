@@ -1,4 +1,5 @@
 import {useCallback} from 'react';
+import {useTranslation} from 'react-i18next';
 
 import {authApi} from '@/api/authApi';
 import {deleteUserDatabase, getDb} from '@/db/database';
@@ -8,6 +9,7 @@ import {useSyncStore} from '@/store/useSyncStore';
 import {confirmAction} from '@/utils/confirm';
 
 export function useLogout() {
+  const {t} = useTranslation();
   return useCallback(async () => {
     const {tokens, user, clearSession} = useAuthStore.getState();
 
@@ -17,9 +19,9 @@ export function useLogout() {
       const unsent = pending + failed;
       if (unsent > 0) {
         const ok = await confirmAction(
-          'Nem szinkronizált változások',
-          `${unsent} változás még nincs a szerveren. Ha most kijelentkezel, ezek elvesznek.`,
-          'Kijelentkezés',
+          t('auth.unsentTitle'),
+          t('auth.unsentMessage', {count: unsent}),
+          t('auth.logout'),
         );
         if (!ok) {
           return;
@@ -36,5 +38,5 @@ export function useLogout() {
       await deleteUserDatabase(user.id);
     }
     await clearSession();
-  }, []);
+  }, [t]);
 }

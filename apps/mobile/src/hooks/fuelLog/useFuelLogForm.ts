@@ -2,13 +2,9 @@ import {zodResolver} from '@hookform/resolvers/zod';
 import {router, usePreventRemove} from 'expo-router';
 import {useCallback, useEffect, useRef, useState} from 'react';
 import {useForm, useWatch} from 'react-hook-form';
+import {useTranslation} from 'react-i18next';
 
-import {
-  FUEL_LOG_TYPE_LABELS,
-  FUEL_LOG_TYPES_BY_VEHICLE,
-  FUEL_UNIT_BY_TYPE,
-  FUEL_UNIT_LABELS,
-} from '@/constants/FuelTypes';
+import {FUEL_LOG_TYPES_BY_VEHICLE, FUEL_UNIT_BY_TYPE} from '@/constants/FuelTypes';
 import {
   createFuelLog,
   deleteFuelLog,
@@ -30,6 +26,7 @@ import {canEditEntry} from '@/utils/permissions';
 // Uj tankolas, vagy fuelLogId eseten a meglevo szerkesztese/torlese. A mentes a helyi
 // SQLite-ba megy (internet nelkul is mukodik), a szerverre a szinkron viszi fel.
 export function useFuelLogForm(vehicleId: string, fuelLogId?: string) {
+  const {t} = useTranslation();
   const user = useCurrentUser();
   const isEdit = !!fuelLogId;
   const [vehicle, setVehicle] = useState<Vehicle | null>(null);
@@ -60,9 +57,9 @@ export function useFuelLogForm(vehicleId: string, fuelLogId?: string) {
       return;
     }
     void confirmAction(
-      'Elveted a változtatásokat?',
-      'A nem mentett adatok elvesznek.',
-      'Elvetés',
+      t('common.discardTitle'),
+      t('common.discardMessage'),
+      t('common.discard'),
     ).then((ok) => {
       if (ok) {
         repeat();
@@ -119,9 +116,9 @@ export function useFuelLogForm(vehicleId: string, fuelLogId?: string) {
       return;
     }
     const ok = await confirmAction(
-      'Tankolás törlése',
-      'Biztosan törlöd ezt a tankolást?',
-      'Törlés',
+      t('fuelLog.delete'),
+      t('fuelLog.deleteConfirm'),
+      t('common.delete'),
     );
     if (!ok) {
       return;
@@ -136,12 +133,12 @@ export function useFuelLogForm(vehicleId: string, fuelLogId?: string) {
       setDeleting(false);
       showError(errorMessage(e));
     }
-  }, [fuelLogId]);
+  }, [fuelLogId, t]);
 
   // Csak a jarmuhoz illo uzemanyagok (pl. LPG-s autonal LPG es benzin).
   const fuelOptions = (vehicle ? FUEL_LOG_TYPES_BY_VEHICLE[vehicle.fuelType] : []).map((value) => ({
     value,
-    label: FUEL_LOG_TYPE_LABELS[value],
+    label: t(`fuelLogType.${value}`),
   }));
 
   return {
@@ -151,9 +148,11 @@ export function useFuelLogForm(vehicleId: string, fuelLogId?: string) {
     // valasztani csak akkor kell, ha a jarmu tobbfele uzemanyagot kaphat
     fuelOptions: fuelOptions.length > 1 ? fuelOptions : null,
     // a mertekegyseg a kivalasztott uzemanyagtol fugg (aram = kWh)
-    quantityLabel: `Mennyiség (${FUEL_UNIT_LABELS[FUEL_UNIT_BY_TYPE[fuelType]]})`,
+    quantityLabel: t('fuelLog.quantity', {unit: t(`unit.${FUEL_UNIT_BY_TYPE[fuelType]}`)}),
     // a jarmu utolso ismert km-allasa segit kitolteni
-    mileagePlaceholder: vehicle ? `utolsó: ${formatMileage(vehicle.currentMileage)}` : undefined,
+    mileagePlaceholder: vehicle
+      ? t('fuelLog.lastMileage', {mileage: formatMileage(vehicle.currentMileage)})
+      : undefined,
     isSubmitting: form.formState.isSubmitting,
     serverError,
     onSubmit: () => void form.handleSubmit(submit)(),

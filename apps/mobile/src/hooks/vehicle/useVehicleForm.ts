@@ -2,6 +2,7 @@ import {zodResolver} from '@hookform/resolvers/zod';
 import {router, usePreventRemove} from 'expo-router';
 import {useCallback, useEffect, useRef} from 'react';
 import {useForm} from 'react-hook-form';
+import {useTranslation} from 'react-i18next';
 
 import {createVehicle, getVehicle, updateVehicle} from '@/db/repositories/vehicleRepository';
 import {useFormSubmit} from '@/hooks/common/useFormSubmit';
@@ -14,6 +15,7 @@ import {confirmAction} from '@/utils/confirm';
 // Uj jarmu felvetele, vagy vehicleId eseten a meglevo szerkesztese. A mentes a helyi
 // SQLite-ba megy (internet nelkul is mukodik), a szerverre a szinkron viszi fel.
 export function useVehicleForm(vehicleId?: string) {
+  const {t} = useTranslation();
   const user = useCurrentUser();
   const isEdit = !!vehicleId;
 
@@ -44,9 +46,9 @@ export function useVehicleForm(vehicleId?: string) {
       return;
     }
     void confirmAction(
-      'Elveted a változtatásokat?',
-      'A nem mentett adatok elvesznek.',
-      'Elvetés',
+      t('common.discardTitle'),
+      t('common.discardMessage'),
+      t('common.discard'),
     ).then((ok) => {
       if (ok) {
         repeat();
