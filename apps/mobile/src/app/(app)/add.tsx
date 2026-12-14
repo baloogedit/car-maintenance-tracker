@@ -1,4 +1,5 @@
 import {Stack} from 'expo-router';
+import {useTranslation} from 'react-i18next';
 
 import {AppText} from '@/components/atoms/AppText';
 import {Button} from '@/components/atoms/Button';
@@ -11,6 +12,7 @@ import {useAddEntry} from '@/hooks/entry/useAddEntry';
 // A kozepso + ful ablaka: mit szeretnel felvenni. Uj bejegyzesfajta (szerviz,
 // biztositas) itt egy EntryOption sor lesz, ami a sajat urlapjat nyitja.
 export default function AddEntryScreen() {
+  const {t} = useTranslation();
   const {
     step,
     vehicles,
@@ -24,7 +26,7 @@ export default function AddEntryScreen() {
   if (step === 'pickVehicle') {
     return (
       <ScreenContainer>
-        <Stack.Screen options={{title: 'Melyik járműhöz?'}} />
+        <Stack.Screen options={{title: t('nav.pickVehicle')}} />
         {vehicles.map((vehicle) => (
           <VehicleCard
             key={vehicle.id}
@@ -32,35 +34,37 @@ export default function AddEntryScreen() {
             onPress={() => openFuelLogForm(vehicle.id)}
           />
         ))}
-        <Button title="Vissza" variant="secondary" onPress={backToChoose} />
+        <Button title={t('addEntry.back')} variant="secondary" onPress={backToChoose} />
       </ScreenContainer>
     );
   }
 
   return (
     <ScreenContainer>
-      <Stack.Screen options={{title: 'Új bejegyzés'}} />
+      <Stack.Screen options={{title: t('nav.newEntry')}} />
       <EntryOption
         icon={{ios: 'car.fill', android: 'directions_car', web: 'directions_car'}}
-        title="Jármű"
-        description="Új autó felvétele."
+        title={t('addEntry.vehicle')}
+        description={t('addEntry.vehicleText')}
         onPress={openVehicleForm}
       />
       <EntryOption
         icon={ENTRY_TYPE_ICONS.fuel}
-        title="Tankolás"
-        description={
-          hasVehicles ? 'Tankolás vagy töltés egy járműhöz.' : 'Előbb vegyél fel egy járművet.'
-        }
+        title={t('addEntry.fuelLog')}
+        description={hasVehicles ? t('addEntry.fuelLogText') : t('addEntry.fuelLogNoVehicle')}
         onPress={hasVehicles ? chooseFuelLog : undefined}
       />
-      <EntryOption icon={ENTRY_TYPE_ICONS.service} title="Szerviz" description="Hamarosan." />
+      <EntryOption
+        icon={ENTRY_TYPE_ICONS.service}
+        title={t('addEntry.service')}
+        description={t('addEntry.soon')}
+      />
       <EntryOption
         icon={ENTRY_TYPE_ICONS.insurance}
-        title="Biztosítás, rovinieta"
-        description="Hamarosan."
+        title={t('addEntry.insurance')}
+        description={t('addEntry.soon')}
       />
-      <AppText variant="muted">A bejegyzések a jármű adatlapján is felvehetők.</AppText>
+      <AppText variant="muted">{t('addEntry.hint')}</AppText>
     </ScreenContainer>
   );
 }

@@ -6,13 +6,25 @@ import type {AuthTokens} from '@/types/auth.types';
 // (401), egyszer uj tokenpart ker a refresh tokennel, majd ujrakuldi a kerest.
 // Ha a refresh sem sikerul, a munkamenet lejart -> kijelentkeztetes.
 
+// A code a backend hibakodja (pl. VEHICLE_NOT_FOUND, lasd a backend
+// shared/errors/error-code.enum.ts), vagy a kliense: NETWORK_ERROR, SESSION_EXPIRED,
+// HTTP (kod nelkuli valasz). A felhasznalonak szolo szoveget az errorMessage() adja
+// (utils/errorMessage.ts) a beallitott nyelven; a message csak fejlesztoi segitseg.
 export class ApiError extends Error {
   constructor(
     readonly status: number,
+    readonly code: string,
     message: string,
+    readonly fields?: FieldError[],
   ) {
     super(message);
   }
+}
+
+// VALIDATION_FAILED eseten a hibas mezok es a megsertett szabalyok (pl. isEmail).
+export interface FieldError {
+  field: string;
+  rules: string[];
 }
 
 interface RequestOptions {
@@ -31,13 +43,13 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     const refreshed = await refreshTokens();
     if (!refreshed) {
       await useAuthStore.getState().clearSession();
-      throw new ApiError(401, 'A munkamenet lejárt, jelentkezz be újra.');
+      throw new ApiError(401, 'SESSION_EXPIRED', 'A munkamenet lejart.');
     }
     response = await send(path, options);
   }
 
   if (!response.ok) {
-    throw new ApiError(response.status, await readErrorMessage(response));
+    throw await readError(response);
   }
   if (response.status === 204) {
     return undefined as T;
@@ -61,11 +73,7 @@ async function send(path: string, {method = 'GET', body, auth = true}: RequestOp
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
-    // a cim csak fejleszteskor segit (pl. rossz IP), a felhasznalonak nem mond semmit
-    throw new ApiError(
-      0,
-      __DEV__ ? `A szerver nem érhető el (${API_BASE_URL}).` : 'A szerver nem érhető el.',
-    );
+    throw new ApiError(0, 'NETWORK_ERROR', `A szerver nem erheto el (${API_BASE_URL}).`);
   }
 }
 
@@ -99,18 +107,15 @@ async function doRefresh(): Promise<boolean> {
   }
 }
 
-// A NestJS hibavalasza: {statusCode, message: string | string[], error}.
-async function readErrorMessage(response: Response): Promise<string> {
+// A backend hibavalasza: {statusCode, code, message: string | string[], fields?}.
+// Kod nelkuli valasz (pl. ismeretlen utvonal) is johet: az 'HTTP' kodot kap.
+async function readError(response: Response): Promise<ApiError> {
+  let data: {code?: string; message?: string | string[]; fields?: FieldError[]} = {};
   try {
-    const data = (await response.json()) as {message?: string | string[]};
-    if (Array.isArray(data.message)) {
-      return data.message.join('\n');
-    }
-    if (data.message) {
-      return data.message;
-    }
+    data = (await response.json()) as typeof data;
   } catch {
     // nem JSON valasz
   }
-  return `Hiba történt (${response.status}).`;
+  const message = Array.isArray(data.message) ? data.message.join('\n') : (data.message ?? '');
+  return new ApiError(response.status, data.code ?? 'HTTP', message, data.fields);
 }

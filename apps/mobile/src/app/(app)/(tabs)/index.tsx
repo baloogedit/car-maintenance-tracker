@@ -1,5 +1,6 @@
 import {router} from 'expo-router';
 import {useState} from 'react';
+import {useTranslation} from 'react-i18next';
 import {View} from 'react-native';
 
 import {AppText} from '@/components/atoms/AppText';
@@ -17,12 +18,12 @@ import {useCurrentUser} from '@/store/useAuthStore';
 
 type VehicleFilter = 'own' | 'company';
 
-const FILTER_OPTIONS: SegmentOption<VehicleFilter>[] = [
-  {value: 'company', label: 'Céges'},
-  {value: 'own', label: 'Saját'},
-];
-
 export default function VehiclesScreen() {
+  const {t} = useTranslation();
+  const filterOptions: SegmentOption<VehicleFilter>[] = [
+    {value: 'company', label: t('vehicles.filterCompany')},
+    {value: 'own', label: t('vehicles.filterOwn')},
+  ];
   const user = useCurrentUser();
   // A lista a helyi SQLite-bol jon (offline is), a lehuzas szinkront indit.
   const {data: vehicles, error} = useLocalQuery(listVehicles);
@@ -43,18 +44,18 @@ export default function VehiclesScreen() {
 
   return (
     <ScreenContainer
-      title="Járművek"
+      title={t('nav.vehicles')}
       refreshing={refreshing}
       onRefresh={syncNow}
       headerRight={
         <View style={{minWidth: 96}}>
-          <Button title="+ Új" onPress={openForm} />
+          <Button title={t('vehicles.add')} onPress={openForm} />
         </View>
       }
     >
       <SyncStatusPill />
       {hasCompany ? (
-        <SegmentedControl options={FILTER_OPTIONS} value={filter} onChange={setFilter} />
+        <SegmentedControl options={filterOptions} value={filter} onChange={setFilter} />
       ) : null}
       <ErrorText message={error} />
 
@@ -62,13 +63,11 @@ export default function VehiclesScreen() {
         <Card>
           <AppText variant="subtitle">
             {hasCompany && filter === 'company'
-              ? 'A cégnek még nincs járműve'
-              : 'Még nincs járműved'}
+              ? t('vehicles.emptyCompany')
+              : t('vehicles.emptyOwn')}
           </AppText>
-          <AppText variant="muted">
-            Vedd fel az első járművet, és kezdd el a nyilvántartást.
-          </AppText>
-          <Button title="Jármű hozzáadása" onPress={openForm} />
+          <AppText variant="muted">{t('vehicles.emptyHint')}</AppText>
+          <Button title={t('vehicles.addVehicle')} onPress={openForm} />
         </Card>
       ) : null}
 

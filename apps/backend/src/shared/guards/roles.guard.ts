@@ -1,8 +1,10 @@
-import {CanActivate, ExecutionContext, ForbiddenException, Injectable} from '@nestjs/common';
+import {CanActivate, ExecutionContext, Injectable} from '@nestjs/common';
 import {Reflector} from '@nestjs/core';
 
 import {ROLES_KEY} from '../constants/roles.constants';
 import {UserRole} from '../enums/user-role.enum';
+import {AppException} from '../errors/app.exception';
+import {ErrorCode} from '../errors/error-code.enum';
 import {AuthenticatedRequest} from '../interfaces/authenticated-request.interface';
 
 // A @Roles(...) dekoratorral megjelolt utvonalakon ellenorzi, hogy a belepett
@@ -21,7 +23,7 @@ export class RolesGuard implements CanActivate {
 
     const {user} = context.switchToHttp().getRequest<AuthenticatedRequest>();
     if (!roles.includes(user.role)) {
-      throw new ForbiddenException('Ehhez a muvelethez nincs jogosultsagod.');
+      throw new AppException(ErrorCode.FORBIDDEN);
     }
     return true;
   }

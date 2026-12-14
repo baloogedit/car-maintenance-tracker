@@ -1,4 +1,5 @@
 import {type ComponentRef, type Ref, useState} from 'react';
+import {useTranslation} from 'react-i18next';
 import {Pressable, StyleSheet, type TextInput, type TextInputProps, View} from 'react-native';
 
 import {ErrorText} from '@/components/atoms/ErrorText';
@@ -29,6 +30,7 @@ export function TextField({
   ref,
   ...inputProps
 }: TextFieldProps) {
+  const {t} = useTranslation();
   const theme = useTheme();
   const [visible, setVisible] = useState(false);
   const isPassword = !!secureTextEntry;
@@ -49,7 +51,7 @@ export function TextField({
             onPress={() => setVisible((v) => !v)}
             hitSlop={8}
             accessibilityRole="button"
-            accessibilityLabel={visible ? 'Jelszó elrejtése' : 'Jelszó megjelenítése'}
+            accessibilityLabel={visible ? t('common.hidePassword') : t('common.showPassword')}
             style={styles.eyeButton}
           >
             <Icon

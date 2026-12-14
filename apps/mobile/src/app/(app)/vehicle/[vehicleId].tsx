@@ -1,5 +1,6 @@
 import {router, Stack, useLocalSearchParams} from 'expo-router';
 import {useState} from 'react';
+import {useTranslation} from 'react-i18next';
 
 import {AppText} from '@/components/atoms/AppText';
 import {Badge} from '@/components/atoms/Badge';
@@ -8,17 +9,19 @@ import {Card} from '@/components/atoms/Card';
 import {ErrorText} from '@/components/atoms/ErrorText';
 import {IconButton} from '@/components/atoms/IconButton';
 import {InfoRow} from '@/components/molecules/common/InfoRow';
-import {SegmentedControl} from '@/components/molecules/common/SegmentedControl';
+import {SegmentedControl, type SegmentOption} from '@/components/molecules/common/SegmentedControl';
 import {ScreenContainer} from '@/components/organisms/common/ScreenContainer';
 import {FuelLogPanel} from '@/components/organisms/fuelLog/FuelLogPanel';
-import {ENTRY_TYPE_LABELS, ENTRY_TYPES, type EntryType} from '@/constants/EntryTypes';
-import {FUEL_TYPE_LABELS} from '@/constants/FuelTypes';
+import {ENTRY_TYPES, type EntryType} from '@/constants/EntryTypes';
 import {useVehicleDetails} from '@/hooks/vehicle/useVehicleDetails';
 import {formatDate, formatMileage, vehicleShortTitle, vehicleTitle} from '@/utils/formatters';
 
-const ENTRY_OPTIONS = ENTRY_TYPES.map((value) => ({value, label: ENTRY_TYPE_LABELS[value]}));
-
 export default function VehicleDetailScreen() {
+  const {t} = useTranslation();
+  const entryOptions: SegmentOption<EntryType>[] = ENTRY_TYPES.map((value) => ({
+    value,
+    label: t(`entryType.${value}`),
+  }));
   const {vehicleId} = useLocalSearchParams<{vehicleId: string}>();
   const {vehicle, companyName, error, canEdit, deleting, deleteVehicle} =
     useVehicleDetails(vehicleId);
@@ -36,12 +39,12 @@ export default function VehicleDetailScreen() {
       {/* a fejlecben a rovid cim (rendszam), mellette a szerkesztes, ha szabad */}
       <Stack.Screen
         options={{
-          title: vehicle ? vehicleShortTitle(vehicle) : 'Jármű',
+          title: vehicle ? vehicleShortTitle(vehicle) : t('nav.vehicle'),
           headerRight: canEdit
             ? () => (
                 <IconButton
                   icon={{ios: 'pencil', android: 'edit', web: 'edit'}}
-                  label="Jármű szerkesztése"
+                  label={t('nav.editVehicle')}
                   onPress={openEdit}
                 />
               )
@@ -54,48 +57,46 @@ export default function VehicleDetailScreen() {
           <Card>
             <AppText variant="title">{vehicleTitle(vehicle)}</AppText>
             {vehicle.companyId ? (
-              <Badge label={companyName ? `Céges · ${companyName}` : 'Céges'} />
+              <Badge
+                label={
+                  companyName
+                    ? t('vehicle.companyWithName', {name: companyName})
+                    : t('vehicle.company')
+                }
+              />
             ) : (
-              <Badge label="Magánjármű" tone="neutral" />
+              <Badge label={t('vehicle.private')} tone="neutral" />
             )}
             <AppText variant="subtitle">{formatMileage(vehicle.currentMileage)}</AppText>
-            {vehicle.synced ? null : (
-              <AppText variant="muted">
-                Még nincs a szerveren, a következő szinkronnal felkerül.
-              </AppText>
-            )}
+            {vehicle.synced ? null : <AppText variant="muted">{t('vehicle.notOnServer')}</AppText>}
           </Card>
           <Card>
-            <InfoRow label="Rendszám" value={vehicle.licensePlate} />
-            <InfoRow label="Évjárat" value={vehicle.year} />
-            <InfoRow label="Üzemanyag" value={FUEL_TYPE_LABELS[vehicle.fuelType]} />
-            <InfoRow label="Motor" value={vehicle.engineType} />
-            <InfoRow label="Alvázszám (VIN)" value={vehicle.vin} />
-            <InfoRow label="Felvéve" value={formatDate(vehicle.createdAt)} />
+            <InfoRow label={t('vehicle.licensePlate')} value={vehicle.licensePlate} />
+            <InfoRow label={t('vehicle.year')} value={vehicle.year} />
+            <InfoRow label={t('vehicle.fuelType')} value={t(`fuelType.${vehicle.fuelType}`)} />
+            <InfoRow label={t('vehicle.engine')} value={vehicle.engineType} />
+            <InfoRow label={t('vehicle.vin')} value={vehicle.vin} />
+            <InfoRow label={t('vehicle.createdAt')} value={formatDate(vehicle.createdAt)} />
           </Card>
-          <SegmentedControl options={ENTRY_OPTIONS} value={entryType} onChange={setEntryType} />
+          <SegmentedControl options={entryOptions} value={entryType} onChange={setEntryType} />
           {entryType === 'fuel' ? (
             <FuelLogPanel vehicle={vehicle} />
           ) : (
             <Card>
               <AppText variant="muted">
-                {entryType === 'service'
-                  ? 'A szervizek (olajcsere, fékjavítás, gumicsere) a következő lépésekben jönnek.'
-                  : 'A biztosítás és a rovinieta a következő lépésekben jön.'}
+                {entryType === 'service' ? t('vehicle.serviceSoon') : t('vehicle.insuranceSoon')}
               </AppText>
             </Card>
           )}
           {canEdit ? (
             <Button
-              title="Jármű törlése"
+              title={t('vehicle.delete')}
               variant="danger"
               loading={deleting}
               onPress={deleteVehicle}
             />
           ) : (
-            <AppText variant="muted">
-              Ezt a járművet csak a tulajdonosa vagy a cég adminja szerkesztheti.
-            </AppText>
+            <AppText variant="muted">{t('vehicle.readOnly')}</AppText>
           )}
         </>
       ) : null}

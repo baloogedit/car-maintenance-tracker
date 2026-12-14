@@ -1,17 +1,11 @@
 import type {IconName} from '@/components/atoms/Icon';
 
 // A jarmuhoz rogzitheto bejegyzesek fajtai. Most csak a tankolas kesz; a tobbi a
-// kovetkezo funkciokkal jon, addig a szuroben es az uj bejegyzes ablakban
-// "Hamarosan" latszik. Uj fajta = uj sor ezekben a tablakban.
+// kovetkezo funkciokkal jon. A feliratok a forditasban: t(`entryType.${fajta}`).
+// Uj fajta = uj sor ezekben a tablakban es az entryType alatt a hu.ts / en.ts-ben.
 export type EntryType = 'fuel' | 'service' | 'insurance';
 
 export const ENTRY_TYPES: EntryType[] = ['fuel', 'service', 'insurance'];
-
-export const ENTRY_TYPE_LABELS: Record<EntryType, string> = {
-  fuel: 'Tankolás',
-  service: 'Szerviz',
-  insurance: 'Biztosítás',
-};
 
 // ami meg nincs kesz
 export const ENTRY_TYPES_SOON: EntryType[] = ['service', 'insurance'];

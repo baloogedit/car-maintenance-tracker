@@ -1,4 +1,5 @@
 import {router, Tabs} from 'expo-router';
+import {useTranslation} from 'react-i18next';
 import {Pressable, StyleSheet, View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 
@@ -10,6 +11,7 @@ import {useTheme} from '@/hooks/common/useTheme';
 // (Fooldal, +, Penzugy, Diagnozis) a ui-terv.html-ben van; ide most csak a
 // backenden mar kesz reszek kerultek.
 export default function TabsLayout() {
+  const {t} = useTranslation();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   return (
@@ -29,7 +31,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Járművek',
+          title: t('nav.vehicles'),
           tabBarIcon: ({color}) => (
             <Icon
               name={{ios: 'car.fill', android: 'directions_car', web: 'directions_car'}}
@@ -41,14 +43,14 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="quick"
         options={{
-          title: 'Új',
+          title: t('nav.newEntry'),
           tabBarLabel: () => null,
-          tabBarAccessibilityLabel: 'Új bejegyzés',
+          tabBarAccessibilityLabel: t('nav.newEntry'),
           // sajat gomb: nagy, kerek, a fulsav fole emelkedik, halvany gyuruvel
           tabBarButton: (props) => (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={'Új bejegyzés'}
+              accessibilityLabel={t('nav.newEntry')}
               onPress={props.onPress}
               style={styles.plusSlot}
             >
@@ -80,7 +82,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="profile"
         options={{
-          title: 'Profil',
+          title: t('nav.profile'),
           tabBarIcon: ({color}) => (
             <Icon
               name={{

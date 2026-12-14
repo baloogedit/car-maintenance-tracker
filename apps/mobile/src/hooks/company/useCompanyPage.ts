@@ -1,5 +1,6 @@
 import {useFocusEffect} from 'expo-router';
 import {useCallback, useState} from 'react';
+import {useTranslation} from 'react-i18next';
 import {Share} from 'react-native';
 
 import {authApi} from '@/api/authApi';
@@ -16,6 +17,7 @@ interface CompanyPageData {
 
 // A Profil > Ceg resz adatai es muveletei.
 export function useCompanyPage() {
+  const {t} = useTranslation();
   const user = useCurrentUser();
   const setUser = useAuthStore((state) => state.setUser);
   const setSession = useAuthStore((state) => state.setSession);
@@ -60,15 +62,17 @@ export function useCompanyPage() {
   const shareJoinCode = useCallback(() => {
     const {company} = data;
     if (company?.joinCode) {
-      void Share.share({message: `Csatlakozz a(z) ${company.name} céghez: ${company.joinCode}`});
+      void Share.share({
+        message: t('company.shareMessage', {name: company.name, code: company.joinCode}),
+      });
     }
-  }, [data]);
+  }, [data, t]);
 
   const regenerateJoinCode = useCallback(async () => {
     const ok = await confirmAction(
-      'Új csatlakozási kód',
-      'A régi kód azonnal érvénytelen lesz. A már csatlakozott tagokat ez nem érinti.',
-      'Új kód',
+      t('company.newCodeTitle'),
+      t('company.newCodeMessage'),
+      t('company.newCodeConfirm'),
     );
     if (!ok) {
       return;
@@ -79,7 +83,7 @@ export function useCompanyPage() {
     } catch (e) {
       showError(errorMessage(e));
     }
-  }, []);
+  }, [t]);
 
   const toggleMemberRole = useCallback(
     async (member: CompanyMember) => {
@@ -97,9 +101,9 @@ export function useCompanyPage() {
   const removeMember = useCallback(
     async (member: CompanyMember) => {
       const ok = await confirmAction(
-        'Tag eltávolítása',
-        `${member.firstName} kikerül a cégből; a céges járművei egy adminhoz kerülnek.`,
-        'Eltávolítás',
+        t('company.removeTitle'),
+        t('company.removeMessage', {name: member.firstName}),
+        t('company.remove'),
       );
       if (!ok) {
         return;
@@ -111,14 +115,14 @@ export function useCompanyPage() {
         showError(errorMessage(e));
       }
     },
-    [reload],
+    [reload, t],
   );
 
   const leaveCompany = useCallback(async () => {
     const ok = await confirmAction(
-      'Kilépés a cégből',
-      'A céges járművek a cégnél maradnak, a magánjárműveid veled jönnek.',
-      'Kilépés',
+      t('company.leave'),
+      t('company.leaveMessage'),
+      t('company.leaveConfirm'),
     );
     if (!ok) {
       return;
@@ -132,7 +136,7 @@ export function useCompanyPage() {
     } finally {
       setLeaving(false);
     }
-  }, [setSession]);
+  }, [setSession, t]);
 
   return {
     user,

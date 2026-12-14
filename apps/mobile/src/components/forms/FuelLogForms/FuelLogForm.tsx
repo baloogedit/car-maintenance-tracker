@@ -1,3 +1,4 @@
+import {useTranslation} from 'react-i18next';
 import {StyleSheet, View} from 'react-native';
 
 import {Button} from '@/components/atoms/Button';
@@ -13,6 +14,7 @@ import {useFuelLogForm} from '@/hooks/fuelLog/useFuelLogForm';
 const NEXT = {returnKeyType: 'next', submitBehavior: 'submit'} as const;
 
 export function FuelLogForm({vehicleId, fuelLogId}: {vehicleId: string; fuelLogId?: string}) {
+  const {t} = useTranslation();
   const {
     control,
     setFocus,
@@ -33,19 +35,24 @@ export function FuelLogForm({vehicleId, fuelLogId}: {vehicleId: string; fuelLogI
         <FormChoiceChips
           control={control}
           name="fuelType"
-          label="Mit tankoltál?"
+          label={t('fuelLog.whatFuel')}
           options={fuelOptions}
         />
       ) : null}
       <View style={styles.row}>
         <View style={styles.flex}>
-          <FormDateInput control={control} name="date" label="Dátum" maximumDate={new Date()} />
+          <FormDateInput
+            control={control}
+            name="date"
+            label={t('fuelLog.date')}
+            maximumDate={new Date()}
+          />
         </View>
         <View style={styles.flex}>
           <FormInput
             control={control}
             name="mileage"
-            label="Km-óra állás"
+            label={t('vehicle.mileage')}
             placeholder={mileagePlaceholder}
             keyboardType="number-pad"
             {...NEXT}
@@ -59,7 +66,7 @@ export function FuelLogForm({vehicleId, fuelLogId}: {vehicleId: string; fuelLogI
             control={control}
             name="quantity"
             label={quantityLabel}
-            placeholder="pl. 42,5"
+            placeholder={t('common.example', {value: '42,5'})}
             keyboardType="decimal-pad"
             {...NEXT}
             onSubmitEditing={() => setFocus('cost')}
@@ -69,8 +76,8 @@ export function FuelLogForm({vehicleId, fuelLogId}: {vehicleId: string; fuelLogI
           <FormInput
             control={control}
             name="cost"
-            label="Összeg (RON)"
-            placeholder="pl. 310,25"
+            label={t('fuelLog.cost')}
+            placeholder={t('common.example', {value: '310,25'})}
             keyboardType="decimal-pad"
             returnKeyType="done"
           />
@@ -79,15 +86,18 @@ export function FuelLogForm({vehicleId, fuelLogId}: {vehicleId: string; fuelLogI
       <FormSwitch
         control={control}
         name="fullTank"
-        title="Tele tank"
-        description={(full) =>
-          full ? 'Tele tankoltál: ebből számolható a fogyasztás.' : 'Csak részben tankoltál.'
-        }
+        title={t('fuelLog.fullTank')}
+        description={(full) => (full ? t('fuelLog.fullTankOn') : t('fuelLog.fullTankOff'))}
       />
       <ErrorText message={serverError} />
-      <Button title="Mentés" onPress={onSubmit} loading={isSubmitting} />
+      <Button title={t('common.save')} onPress={onSubmit} loading={isSubmitting} />
       {canDelete ? (
-        <Button title="Tankolás törlése" variant="danger" loading={deleting} onPress={onDelete} />
+        <Button
+          title={t('fuelLog.delete')}
+          variant="danger"
+          loading={deleting}
+          onPress={onDelete}
+        />
       ) : null}
     </>
   );

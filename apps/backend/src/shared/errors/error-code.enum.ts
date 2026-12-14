@@ -1,0 +1,34 @@
+// A REST hibavalaszok "code" mezoje. A kliens (mobil app) ebbol valasztja ki a
+// hibauzenetet a sajat nyelven, ezert a kod stabil: atnevezni nem szabad, csak
+// ujat felvenni. A "message" csak fejlesztoi segitseg (Swagger, curl, naplo).
+export enum ErrorCode {
+  // altalanos
+  VALIDATION_FAILED = 'VALIDATION_FAILED',
+  UNAUTHORIZED = 'UNAUTHORIZED',
+  FORBIDDEN = 'FORBIDDEN',
+  NOT_FOUND = 'NOT_FOUND',
+  VALUE_TAKEN = 'VALUE_TAKEN',
+
+  // auth
+  INVALID_CREDENTIALS = 'INVALID_CREDENTIALS',
+  SESSION_INVALID = 'SESSION_INVALID',
+
+  // ceg es tagsag
+  INVALID_JOIN_CODE = 'INVALID_JOIN_CODE',
+  COMPANY_NOT_FOUND = 'COMPANY_NOT_FOUND',
+  ALREADY_IN_COMPANY = 'ALREADY_IN_COMPANY',
+  ONLY_ADMIN_CANNOT_LEAVE = 'ONLY_ADMIN_CANNOT_LEAVE',
+  CANNOT_REMOVE_SELF = 'CANNOT_REMOVE_SELF',
+  MEMBER_NOT_FOUND = 'MEMBER_NOT_FOUND',
+  LAST_ADMIN = 'LAST_ADMIN',
+
+  // jarmu es bejegyzesek
+  VEHICLE_NOT_FOUND = 'VEHICLE_NOT_FOUND',
+  VEHICLE_EDIT_FORBIDDEN = 'VEHICLE_EDIT_FORBIDDEN',
+  ENTRY_EDIT_FORBIDDEN = 'ENTRY_EDIT_FORBIDDEN',
+  FUEL_LOG_NOT_FOUND = 'FUEL_LOG_NOT_FOUND',
+  FUEL_TYPE_NOT_ALLOWED = 'FUEL_TYPE_NOT_ALLOWED',
+
+  // szinkron
+  SYNC_RESET_REQUIRED = 'SYNC_RESET_REQUIRED',
+}

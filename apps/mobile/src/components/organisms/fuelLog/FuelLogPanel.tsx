@@ -1,4 +1,5 @@
 import {useState} from 'react';
+import {useTranslation} from 'react-i18next';
 import {Pressable, StyleSheet, View} from 'react-native';
 
 import {AppText} from '@/components/atoms/AppText';
@@ -18,6 +19,7 @@ const COLLAPSED_COUNT = 5;
 // A jarmu adatlapjan: az "Uj tankolas" gomb es a tankolasok listaja (legujabb elol).
 // A szerkesztheto sorra koppintva nyilik a szerkeszto urlap.
 export function FuelLogPanel({vehicle}: {vehicle: Vehicle}) {
+  const {t} = useTranslation();
   const theme = useTheme();
   const {fuelLogs, error, canEdit, openNew, openEdit} = useFuelLogs(vehicle);
   const [expanded, setExpanded] = useState(false);
@@ -28,14 +30,14 @@ export function FuelLogPanel({vehicle}: {vehicle: Vehicle}) {
   return (
     <Card>
       <View style={styles.header}>
-        <Label>Tankolások</Label>
-        {fuelLogs.length > 0 ? <AppText variant="muted">{fuelLogs.length} db</AppText> : null}
+        <Label>{t('fuelLog.title')}</Label>
+        {fuelLogs.length > 0 ? (
+          <AppText variant="muted">{t('fuelLog.count', {count: fuelLogs.length})}</AppText>
+        ) : null}
       </View>
-      <Button title="Új tankolás" variant="secondary" onPress={openNew} />
+      <Button title={t('fuelLog.add')} variant="secondary" onPress={openNew} />
       <ErrorText message={error} />
-      {fuelLogs.length === 0 ? (
-        <AppText variant="muted">Még nincs rögzített tankolás.</AppText>
-      ) : null}
+      {fuelLogs.length === 0 ? <AppText variant="muted">{t('fuelLog.empty')}</AppText> : null}
       {shown.map((log) => (
         <FuelLogRow
           key={log.id}
@@ -47,7 +49,7 @@ export function FuelLogPanel({vehicle}: {vehicle: Vehicle}) {
       {fuelLogs.length > COLLAPSED_COUNT ? (
         <Pressable accessibilityRole="button" onPress={() => setExpanded((v) => !v)} hitSlop={8}>
           <AppText style={[styles.toggle, {color: theme.secondaryText}]}>
-            {expanded ? 'Kevesebb' : `Mind a ${fuelLogs.length} megjelenítése`}
+            {expanded ? t('fuelLog.showLess') : t('fuelLog.showAll', {count: fuelLogs.length})}
           </AppText>
         </Pressable>
       ) : null}

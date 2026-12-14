@@ -1,10 +1,12 @@
-import {GoneException, Injectable} from '@nestjs/common';
+import {Injectable} from '@nestjs/common';
 
 import {
   SYNC_PULL_DEFAULT_LIMIT,
   SYNC_STATE_PURGED_VERSION,
 } from '../../shared/constants/sync.constants';
 import {SyncEntity} from '../../shared/enums/sync-entity.enum';
+import {AppException} from '../../shared/errors/app.exception';
+import {ErrorCode} from '../../shared/errors/error-code.enum';
 import {JwtPayload} from '../../shared/interfaces/jwt-payload.interface';
 import {PrismaService} from '../../shared/modules/db/prisma.service';
 import {buildPullPage, syncScopeOf} from '../../shared/policies/sync.policy';
@@ -74,11 +76,7 @@ export class SyncPullService {
       where: {key: SYNC_STATE_PURGED_VERSION},
     });
     if (state && since < BigInt(state.value)) {
-      throw new GoneException({
-        statusCode: 410,
-        code: 'SYNC_RESET_REQUIRED',
-        message: 'A kurzor tul regi, teljes ujraszinkron kell (since=0).',
-      });
+      throw new AppException(ErrorCode.SYNC_RESET_REQUIRED);
     }
   }
 

@@ -1,3 +1,4 @@
+import {useTranslation} from 'react-i18next';
 import {StyleSheet, Text, View} from 'react-native';
 
 import {Radius, Spacing} from '@/constants/theme';
@@ -7,24 +8,25 @@ import {useSyncStore} from '@/store/useSyncStore';
 // Kis jelzo a lista fejleceben: latszik, hogy minden fent van-e a szerveren.
 // Sorrend: hiba > offline > szinkronizal > fuggo valtozasok > szinkronizalva.
 export function SyncStatusPill() {
+  const {t} = useTranslation();
   const theme = useTheme();
   const status = useSyncStore((state) => state.status);
   const pending = useSyncStore((state) => state.pendingCount);
   const failed = useSyncStore((state) => state.failedCount);
 
-  let label = 'Szinkronizálva';
+  let label = t('sync.synced');
   let dot: string = theme.primary;
   if (status === 'error' || failed > 0) {
-    label = failed > 0 ? `${failed} hibás` : 'Szinkron hiba';
+    label = failed > 0 ? t('sync.failed', {count: failed}) : t('sync.error');
     dot = theme.danger;
   } else if (status === 'offline') {
-    label = pending > 0 ? `Offline · ${pending} függőben` : 'Offline';
+    label = pending > 0 ? t('sync.offlinePending', {count: pending}) : t('sync.offline');
     dot = theme.placeholder;
   } else if (status === 'syncing') {
-    label = 'Szinkronizálás…';
+    label = t('sync.syncing');
     dot = theme.secondary;
   } else if (pending > 0) {
-    label = `${pending} függőben`;
+    label = t('sync.pending', {count: pending});
     dot = theme.secondary;
   }
 

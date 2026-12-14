@@ -1,26 +1,21 @@
-import {
-  FUEL_LOG_MAX_COST,
-  FUEL_LOG_MAX_QUANTITY,
-  PASSWORD_MAX_BYTES,
-  PASSWORD_MIN_LENGTH,
-  VEHICLE_MAX_YEAR,
-  VEHICLE_MIN_YEAR,
-  VIN_LENGTH,
-} from './validation.constants';
+import type {ParseKeys} from 'i18next';
 
+// A zod semak hibauzenetei: forditasi kulcsok, nem szovegek. A szoveget a FormInput
+// keresi ki a beallitott nyelven (i18n/locales/*.ts, validation resz), a korlatokat
+// (pl. {{passwordMin}}) az i18n.ts defaultVariables-e tolti ki.
 export const VALIDATION_MESSAGES = {
-  required: 'Kötelező mező.',
-  email: 'Érvénytelen e-mail cím.',
-  passwordMin: `A jelszó legalább ${PASSWORD_MIN_LENGTH} karakter legyen.`,
-  passwordTooLong: `A jelszó túl hosszú (legfeljebb ${PASSWORD_MAX_BYTES} bájt, ékezetes betűből kevesebb fér bele).`,
-  tooLong: 'Túl hosszú.',
-  year: `Az évjárat ${VEHICLE_MIN_YEAR} és ${VEHICLE_MAX_YEAR} közé essen.`,
-  mileage: 'A km-óra állás nem negatív egész szám.',
-  vin: `Az alvázszám pontosan ${VIN_LENGTH} karakter.`,
-  date: 'Dátum ÉÉÉÉ-HH-NN alakban, pl. 2026-12-04.',
-  futureDate: 'A dátum nem lehet a jövőben.',
-  quantity: 'Pozitív szám, legfeljebb 2 tizedesjegy.',
-  quantityMax: `Legfeljebb ${FUEL_LOG_MAX_QUANTITY} lehet.`,
-  cost: 'Nem negatív szám, legfeljebb 2 tizedesjegy.',
-  costMax: `Legfeljebb ${FUEL_LOG_MAX_COST} RON lehet.`,
-} as const;
+  required: 'validation.required',
+  email: 'validation.email',
+  passwordMin: 'validation.passwordMin',
+  passwordTooLong: 'validation.passwordTooLong',
+  tooLong: 'validation.tooLong',
+  year: 'validation.year',
+  mileage: 'validation.mileage',
+  vin: 'validation.vin',
+  date: 'validation.date',
+  futureDate: 'validation.futureDate',
+  quantity: 'validation.quantity',
+  quantityMax: 'validation.quantityMax',
+  cost: 'validation.cost',
+  costMax: 'validation.costMax',
+} as const satisfies Record<string, ParseKeys>;
