@@ -78,10 +78,10 @@ Csak azokat az almappákat kell létrehozni, amelyekre ténylegesen szükség va
 6. **Mágikus számok helyett állandó.** A korlátokat (`VIN_LENGTH`, `PASSWORD_MIN_LENGTH`) a `shared/constants/<téma>.constants.ts` tartalmazza, a DTO és a Swagger is ezt használja.
 7. **Beállítás csak a `shared/config/` mappán keresztül.** A service-ek nem olvasnak `process.env`-et, hanem a típusos beállítást injektálják (`@Inject(authConfig.KEY)`).
 8. **Soft delete.** A szinkronizált táblákból nem törlünk fizikailag. A lekérdezésekben mindig szerepel a `NOT_DELETED` feltétel, a törlés pedig `deletedAt` kitöltése.
-9. **Hibák:**
+9. **Hibák:** `throw new AppException(ErrorCode.X)` (`shared/errors/`). A válasz mindig `{statusCode, code, message}`; a kliens a `code` alapján írja ki a saját nyelvén a hibát, a `message` csak fejlesztői segítség. Új hiba = új kód az `ErrorCode` enumban és egy sor az `APP_ERRORS` táblában (státusz + üzenet), a mobilon pedig egy `errors.<KÓD>` szöveg a `hu.ts`-ben és az `en.ts`-ben. Kódot átnevezni nem szabad, mert a régi app verzió még a régit várja.
    - nem látható erőforrás → `404`
    - látható, de nem szerkeszthető → `403`
-   - rossz bemenet → `400` (ValidationPipe)
+   - rossz bemenet → `400` `VALIDATION_FAILED` (ValidationPipe, a `fields` listában a hibás mezők és a megsértett szabályok)
    - ütközés → `409`
 10. **Típusos importok a dekorált paramétereknél.** Ha egy interfész vagy Prisma típus dekorált paraméterben szerepel, `import type`-pal importáljuk, különben a TypeScript `isolatedModules` módban hibát jelez.
 11. **Kommentek** magyarul, ékezet nélkül, és arról szólnak, _miért_ van valami így, nem arról, hogy mit csinál a kód.

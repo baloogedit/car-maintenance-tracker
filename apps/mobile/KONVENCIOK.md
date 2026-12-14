@@ -39,7 +39,8 @@ src/
 ├── hooks/                       képernyő-logika témánként: <téma>/use<X>.ts (common/: useTheme, useFormSubmit)
 ├── schemas/                     zod sémák témánként: <téma>/<X>Schema.ts (common/: schemaUtils)
 ├── types/                       TypeScript típusok: <x>.types.ts
-├── constants/                   állandók, téma, paletta, validációs korlátok és üzenetek
+├── constants/                   állandók, téma, paletta, validációs korlátok és üzenetkulcsok
+├── i18n/                        i18n.ts (i18next beállítás, nyelvváltás) + locales/hu.ts, en.ts
 └── utils/                       segédfüggvények; providers/: láthatatlan komponensek, storage/: tárolás
 ```
 
@@ -69,7 +70,7 @@ src/
 7. **Soft delete.** A szinkronizált táblákból nem törlünk fizikailag; a `deletedAt` kitöltése a törlés, a listák `deletedAt IS NULL` feltétellel olvasnak.
 8. **Űrlap = zod séma + react-hook-form.** A korlátok a `constants/validation.constants.ts`-ben, a hibaüzenetek a `constants/validationMessages.ts`-ben vannak, és egyeznek a backend korlátaival.
 9. **Színek csak a témából.** Komponensben nincs beégetett szín: `useTheme()` és a `constants/theme.ts` (emerald = elsődleges, sky = másodlagos, slate = semleges). Világos és sötét témában is ellenőrizni kell.
-10. **Szöveg a felületen magyarul, ékezettel.** Kommentek magyarul, ékezet nélkül, és arról szólnak, _miért_ van valami így.
+10. **Nincs beégetett felületi szöveg.** Minden felirat, gomb, üzenet a `src/i18n/locales/hu.ts`-ben van (alapnyelv), angolul az `en.ts`-ben, és a kód a kulcsával hivatkozik rá: komponensben és hookban `const {t} = useTranslation()` → `t('vehicle.delete')`, React-en kívül `i18n.t(...)` (`@/i18n/i18n`). Kódtábla felirata a kódból: ``t(`fuelType.${vehicle.fuelType}`)``. A zod séma üzenete is kulcs (`constants/validationMessages.ts`), a szerver hibája hibakód (`errors.<KÓD>`, `utils/errorMessage.ts`). Új szöveg = új kulcs mindkét fájlban; ha az `en.ts`-ből hiányzik, a `typecheck` jelez. Szám és dátum csak a `utils/formatters.ts`-en át (a nyelv szerinti formátum miatt). Kommentek magyarul, ékezet nélkül, és arról szólnak, _miért_ van valami így.
 11. **Natív csomag** csak `npx expo install <csomag>`-gal kerülhet be (az SDK-hoz illő verziót választja). Natív csomag után új dev client build kell (`npx eas-cli@latest build --profile development --platform android`); sima JS-változásnál nem.
 12. **Megerősítés saját ablakkal.** Törlés, kilépés vagy mentetlen űrlap elhagyása előtt a `confirmAction(cím, üzenet, gomb)` (`utils/confirm.ts`) kérdez, ami a `ConfirmDialog`-ot nyitja (`components/organisms/common/ConfirmDialog.tsx` + `store/useConfirmStore.ts`, a gyökér `_layout`-ban egyszer kirajzolva). `Alert.alert` csak a `showError`-ban marad. Módosított űrlapnál a hook `usePreventRemove`-val kér megerősítést (a `hooks/vehicle/useVehicleForm.ts` a minta).
 13. **Formázás és importsorrend:** a Prettier és az ESLint dönt. Commit előtt a gyökérből `npm run lint`, `npm run typecheck`, `npm run format:check`.
