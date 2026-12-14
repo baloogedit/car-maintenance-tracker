@@ -5,6 +5,14 @@ export interface SessionBody {
   user: {id: string; role: string};
 }
 
+// Az AppException valasza (lasd shared/errors/app.exception.ts).
+export interface ErrorBody {
+  statusCode: number;
+  code: string;
+  message: string | string[];
+  fields?: {field: string; rules: string[]}[];
+}
+
 export interface VehicleBody {
   id: string;
   ownerUserId: string;

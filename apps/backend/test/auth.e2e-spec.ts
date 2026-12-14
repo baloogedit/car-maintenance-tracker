@@ -5,7 +5,7 @@ import {App} from 'supertest/types';
 import {PrismaService} from '../src/shared/modules/db/prisma.service';
 import {API, bearer, login, register} from './utils/auth.helper';
 import {createTestApp, deleteTestUser} from './utils/create-test-app';
-import {SessionBody} from './utils/response-types';
+import {ErrorBody, SessionBody} from './utils/response-types';
 import {TEST_PASSWORD, uniqueTestEmail} from './utils/test-users';
 
 describe('Auth (e2e)', () => {
@@ -60,6 +60,30 @@ describe('Auth (e2e)', () => {
       .post(`${API}/auth/register`)
       .send({email: 'nem-email', password: 'rovid'})
       .expect(400);
+  });
+
+  it('a hibavalasz kodot ad: INVALID_CREDENTIALS, UNAUTHORIZED, VALIDATION_FAILED mezokkel', async () => {
+    const wrong = await request(app.getHttpServer())
+      .post(`${API}/auth/login`)
+      .send({email, password: 'rossz-jelszo'})
+      .expect(401);
+    expect((wrong.body as ErrorBody).code).toBe('INVALID_CREDENTIALS');
+
+    const noToken = await request(app.getHttpServer()).get(`${API}/vehicles`).expect(401);
+    expect((noToken.body as ErrorBody).code).toBe('UNAUTHORIZED');
+
+    const invalid = await request(app.getHttpServer())
+      .post(`${API}/auth/register`)
+      .send({email: 'nem-email', password: 'Jelszo1234', firstName: 'Teszt'})
+      .expect(400);
+    const body = invalid.body as ErrorBody;
+    expect(body.code).toBe('VALIDATION_FAILED');
+    expect(body.fields).toEqual(
+      expect.arrayContaining([
+        {field: 'email', rules: ['isEmail']},
+        {field: 'password', rules: ['isNotCommonPassword']},
+      ]),
+    );
   });
 
   it('refresh rotacio es ujrafelhasznalas eszlelese', async () => {
