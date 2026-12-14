@@ -1,4 +1,4 @@
-import {FUEL_UNIT_LABELS} from '@/constants/FuelTypes';
+import i18n, {currentLocale} from '@/i18n/i18n';
 import type {FuelUnit} from '@/types/fuelLog.types';
 import type {Vehicle} from '@/types/vehicle.types';
 
@@ -11,12 +11,13 @@ export function vehicleShortTitle(vehicle: Vehicle): string {
   return vehicle.licensePlate ?? vehicleTitle(vehicle);
 }
 
+// A szamok es datumok a beallitott nyelv szerint (hu-HU: 1 234,5; en-GB: 1,234.5).
 export function formatMileage(km: number): string {
-  return `${km.toLocaleString('hu-HU')} km`;
+  return `${km.toLocaleString(currentLocale())} km`;
 }
 
 export function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString('hu-HU');
+  return new Date(iso).toLocaleDateString(currentLocale());
 }
 
 export function fullName(person: {firstName: string; lastName: string | null}): string {
@@ -24,12 +25,12 @@ export function fullName(person: {firstName: string; lastName: string | null}): 
 }
 
 export function formatDateTime(iso: string): string {
-  return new Date(iso).toLocaleString('hu-HU', {dateStyle: 'short', timeStyle: 'short'});
+  return new Date(iso).toLocaleString(currentLocale(), {dateStyle: 'short', timeStyle: 'short'});
 }
 
 // Penzosszeg RON-ban, ket tizedesjeggyel (pl. "310,25 RON").
 export function formatMoney(amount: number): string {
-  const value = amount.toLocaleString('hu-HU', {
+  const value = amount.toLocaleString(currentLocale(), {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
@@ -38,7 +39,8 @@ export function formatMoney(amount: number): string {
 
 // Tankolt mennyiseg a mertekegyseggel (pl. "42,5 l", "25 kWh").
 export function formatQuantity(quantity: number, unit: FuelUnit): string {
-  return `${quantity.toLocaleString('hu-HU', {maximumFractionDigits: 2})} ${FUEL_UNIT_LABELS[unit]}`;
+  const value = quantity.toLocaleString(currentLocale(), {maximumFractionDigits: 2});
+  return `${value} ${i18n.t(`unit.${unit}`)}`;
 }
 
 // Az urlap datum erteke (ev-ho-nap) Date-kent, a helyi ido szerinti delben: igy a
