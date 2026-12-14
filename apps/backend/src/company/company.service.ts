@@ -1,4 +1,4 @@
-import {ConflictException, Injectable, NotFoundException} from '@nestjs/common';
+import {Injectable} from '@nestjs/common';
 import {Prisma, User} from '@prisma/client';
 
 import {AuthResponseDto} from '../auth/dto/output/auth-response.dto';
@@ -6,6 +6,8 @@ import {toUserResponse} from '../auth/mapper/user.mapper';
 import {TokenService} from '../auth/token/token.service';
 import {JOIN_CODE_MAX_ATTEMPTS} from '../shared/constants/company.constants';
 import {UserRole} from '../shared/enums/user-role.enum';
+import {AppException} from '../shared/errors/app.exception';
+import {ErrorCode} from '../shared/errors/error-code.enum';
 import {JwtPayload} from '../shared/interfaces/jwt-payload.interface';
 import {PrismaService} from '../shared/modules/db/prisma.service';
 import {generateJoinCode} from '../shared/utils/join-code.util';
@@ -46,7 +48,7 @@ export class CompanyService {
       where: {joinCode: dto.joinCode, isDeleted: false},
     });
     if (!company) {
-      throw new NotFoundException('Ervenytelen csatlakozasi kod.');
+      throw new AppException(ErrorCode.INVALID_JOIN_CODE);
     }
     const updated = await this.prisma.$transaction((tx) =>
       this.attachToCompany(tx, user.sub, company.id, UserRole.COMPANY_MEMBER),
@@ -59,7 +61,7 @@ export class CompanyService {
       ? await this.prisma.company.findFirst({where: {id: user.companyId, isDeleted: false}})
       : null;
     if (!company) {
-      throw new NotFoundException('A ceg nem talalhato.');
+      throw new AppException(ErrorCode.COMPANY_NOT_FOUND);
     }
     return toCompanyResponse(company, user.role === UserRole.COMPANY_ADMIN);
   }
@@ -87,7 +89,7 @@ export class CompanyService {
       data: {companyId, role},
     });
     if (count === 0) {
-      throw new ConflictException('Mar egy ceg tagja vagy.');
+      throw new AppException(ErrorCode.ALREADY_IN_COMPANY);
     }
     return tx.user.findUniqueOrThrow({where: {id: userId}});
   }

@@ -1,6 +1,8 @@
-import {ForbiddenException, Injectable, NotFoundException} from '@nestjs/common';
+import {Injectable} from '@nestjs/common';
 import {Vehicle} from '@prisma/client';
 
+import {AppException} from '../../errors/app.exception';
+import {ErrorCode} from '../../errors/error-code.enum';
 import {JwtPayload} from '../../interfaces/jwt-payload.interface';
 import {
   AuthoredEntry,
@@ -22,20 +24,20 @@ export class AccessService {
       where: {AND: [{id: vehicleId}, visibleVehiclesWhere(user)]},
     });
     if (!vehicle) {
-      throw new NotFoundException('A jarmu nem talalhato.');
+      throw new AppException(ErrorCode.VEHICLE_NOT_FOUND);
     }
     return vehicle;
   }
 
   assertCanEditVehicle(user: JwtPayload, vehicle: VehicleOwnership): void {
     if (!canEditVehicle(user, vehicle)) {
-      throw new ForbiddenException('Ezt a jarmuvet nem modosithatod.');
+      throw new AppException(ErrorCode.VEHICLE_EDIT_FORBIDDEN);
     }
   }
 
   assertCanEditEntry(user: JwtPayload, vehicle: VehicleOwnership, entry: AuthoredEntry): void {
     if (!canEditEntry(user, vehicle, entry)) {
-      throw new ForbiddenException('Csak a sajat bejegyzeseidet modosithatod.');
+      throw new AppException(ErrorCode.ENTRY_EDIT_FORBIDDEN);
     }
   }
 }

@@ -1,7 +1,9 @@
-import {BadRequestException, Injectable, NotFoundException} from '@nestjs/common';
+import {Injectable} from '@nestjs/common';
 import {FuelLog, Vehicle} from '@prisma/client';
 
 import {NOT_DELETED} from '../shared/constants/soft-delete.constants';
+import {AppException} from '../shared/errors/app.exception';
+import {ErrorCode} from '../shared/errors/error-code.enum';
 import {JwtPayload} from '../shared/interfaces/jwt-payload.interface';
 import {AccessService} from '../shared/modules/access/access.service';
 import {PrismaService} from '../shared/modules/db/prisma.service';
@@ -93,7 +95,7 @@ export class FuelLogService {
       where: {id: fuelLogId, vehicleId: vehicle.id, ...NOT_DELETED},
     });
     if (!entry) {
-      throw new NotFoundException('A tankolas nem talalhato.');
+      throw new AppException(ErrorCode.FUEL_LOG_NOT_FOUND);
     }
     return entry;
   }
@@ -101,9 +103,8 @@ export class FuelLogService {
 
 function assertFuelTypeFits(vehicle: Vehicle, fuelType: string): void {
   if (!isFuelLogTypeAllowed(vehicle.fuelType, fuelType)) {
-    const allowed = allowedFuelLogTypes(vehicle.fuelType).join(', ');
-    throw new BadRequestException(
-      `Ehhez a jarmuhoz ez az uzemanyag nem rogzitheto. Lehetseges: ${allowed}.`,
-    );
+    throw new AppException(ErrorCode.FUEL_TYPE_NOT_ALLOWED, {
+      allowed: allowedFuelLogTypes(vehicle.fuelType),
+    });
   }
 }

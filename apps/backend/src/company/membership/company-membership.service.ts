@@ -1,10 +1,12 @@
-import {ConflictException, ForbiddenException, Injectable, NotFoundException} from '@nestjs/common';
+import {Injectable} from '@nestjs/common';
 import {Prisma, User} from '@prisma/client';
 
 import {AuthResponseDto} from '../../auth/dto/output/auth-response.dto';
 import {toUserResponse} from '../../auth/mapper/user.mapper';
 import {TokenService} from '../../auth/token/token.service';
 import {UserRole} from '../../shared/enums/user-role.enum';
+import {AppException} from '../../shared/errors/app.exception';
+import {ErrorCode} from '../../shared/errors/error-code.enum';
 import {JwtPayload} from '../../shared/interfaces/jwt-payload.interface';
 import {PrismaService} from '../../shared/modules/db/prisma.service';
 import {CompanyRole} from '../dto/input/change-member-role.dto';
@@ -35,9 +37,7 @@ export class CompanyMembershipService {
       // a ceges jarmuvei ennek az adminnak adodnak at, ezert ha nincs masik admin
       // (mert o az egyetlen), nem lephet ki
       if (!newOwnerId) {
-        throw new ConflictException(
-          'Te vagy a ceg egyetlen adminja. Kilepes elott nevezz ki egy masik admint.',
-        );
+        throw new AppException(ErrorCode.ONLY_ADMIN_CANNOT_LEAVE);
       }
       return this.detach(tx, user.sub, companyId, newOwnerId);
     });
@@ -72,7 +72,7 @@ export class CompanyMembershipService {
   async removeMember(user: JwtPayload, memberId: string): Promise<void> {
     const companyId = requireCompany(user);
     if (memberId === user.sub) {
-      throw new ForbiddenException('Sajat magadat a kilepessel tudod eltavolitani.');
+      throw new AppException(ErrorCode.CANNOT_REMOVE_SELF);
     }
     await this.serializable(async (tx) => {
       const member = await this.findMember(tx, companyId, memberId);
@@ -113,7 +113,7 @@ export class CompanyMembershipService {
       where: {id: memberId, companyId, isDeleted: false},
     });
     if (!member) {
-      throw new NotFoundException('A tag nem talalhato.');
+      throw new AppException(ErrorCode.MEMBER_NOT_FOUND);
     }
     return member;
   }
@@ -142,7 +142,7 @@ export class CompanyMembershipService {
     adminId: string,
   ): Promise<void> {
     if (!(await this.otherAdminId(tx, companyId, adminId))) {
-      throw new ConflictException('A cegnek legalabb egy adminja kell, hogy maradjon.');
+      throw new AppException(ErrorCode.LAST_ADMIN);
     }
   }
 
@@ -160,7 +160,7 @@ function isAdmin(user: User): boolean {
 // A @Roles() mar biztositja, hogy ceges felhasznalo hivja; ez csak a tipus miatt kell.
 function requireCompany(user: JwtPayload): string {
   if (!user.companyId) {
-    throw new ForbiddenException();
+    throw new AppException(ErrorCode.FORBIDDEN);
   }
   return user.companyId;
 }

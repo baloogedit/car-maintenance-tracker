@@ -1,8 +1,10 @@
-import {Injectable, UnauthorizedException} from '@nestjs/common';
+import {Injectable} from '@nestjs/common';
 import * as bcrypt from 'bcryptjs';
 
 import {BCRYPT_SALT_ROUNDS} from '../shared/constants/auth.constants';
 import {UserRole} from '../shared/enums/user-role.enum';
+import {AppException} from '../shared/errors/app.exception';
+import {ErrorCode} from '../shared/errors/error-code.enum';
 import {PrismaService} from '../shared/modules/db/prisma.service';
 import {LoginDto} from './dto/input/login.dto';
 import {RegisterDto} from './dto/input/register.dto';
@@ -40,7 +42,7 @@ export class AuthService {
     const user = await this.prisma.user.findUnique({where: {email: dto.email.toLowerCase()}});
     // ugyanaz a hiba rossz e-mailre es rossz jelszora, hogy ne lehessen e-mail cimeket kitalalni
     if (!user || user.isDeleted || !(await bcrypt.compare(dto.password, user.passwordHash))) {
-      throw new UnauthorizedException('Hibas e-mail cim vagy jelszo.');
+      throw new AppException(ErrorCode.INVALID_CREDENTIALS);
     }
     return {user: toUserResponse(user), ...(await this.tokens.issue(user, dto.deviceId))};
   }
@@ -56,7 +58,7 @@ export class AuthService {
   async me(userId: string): Promise<UserResponseDto> {
     const user = await this.prisma.user.findUnique({where: {id: userId}});
     if (!user || user.isDeleted) {
-      throw new UnauthorizedException();
+      throw new AppException(ErrorCode.UNAUTHORIZED);
     }
     return toUserResponse(user);
   }

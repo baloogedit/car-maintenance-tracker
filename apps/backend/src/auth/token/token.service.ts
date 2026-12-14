@@ -1,4 +1,4 @@
-import {Inject, Injectable, UnauthorizedException} from '@nestjs/common';
+import {Inject, Injectable} from '@nestjs/common';
 import {JwtService} from '@nestjs/jwt';
 import {User} from '@prisma/client';
 import {randomBytes} from 'crypto';
@@ -6,6 +6,8 @@ import {randomBytes} from 'crypto';
 import {type AuthConfig, authConfig} from '../../shared/config/auth.config';
 import {REFRESH_TOKEN_BYTES} from '../../shared/constants/auth.constants';
 import {UserRole} from '../../shared/enums/user-role.enum';
+import {AppException} from '../../shared/errors/app.exception';
+import {ErrorCode} from '../../shared/errors/error-code.enum';
 import {JwtPayload} from '../../shared/interfaces/jwt-payload.interface';
 import {PrismaService} from '../../shared/modules/db/prisma.service';
 import {sha256} from '../../shared/utils/hash.util';
@@ -54,14 +56,14 @@ export class TokenService {
       include: {user: true},
     });
     if (!stored || stored.user.isDeleted) {
-      throw new UnauthorizedException();
+      throw new AppException(ErrorCode.UNAUTHORIZED);
     }
     if (stored.revoked) {
       await this.revokeAllForUser(stored.userId);
-      throw new UnauthorizedException('A munkamenet ervenytelen, jelentkezz be ujra.');
+      throw new AppException(ErrorCode.SESSION_INVALID);
     }
     if (stored.expiresAt <= new Date()) {
-      throw new UnauthorizedException();
+      throw new AppException(ErrorCode.UNAUTHORIZED);
     }
     // Feltetelesen vonjuk vissza: ha ket keres egyszerre frissit ugyanazzal a
     // tokennel, csak az egyik nyer, a masik ujrafelhasznalasnak szamit.
@@ -70,7 +72,7 @@ export class TokenService {
       data: {revoked: true},
     });
     if (count === 0) {
-      throw new UnauthorizedException();
+      throw new AppException(ErrorCode.UNAUTHORIZED);
     }
     return this.issue(stored.user, stored.deviceId ?? undefined);
   }

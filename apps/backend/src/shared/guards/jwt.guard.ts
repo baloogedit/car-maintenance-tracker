@@ -1,9 +1,11 @@
-import {CanActivate, ExecutionContext, Injectable, UnauthorizedException} from '@nestjs/common';
+import {CanActivate, ExecutionContext, Injectable} from '@nestjs/common';
 import {Reflector} from '@nestjs/core';
 import {JwtService} from '@nestjs/jwt';
 
 import {IS_PUBLIC_KEY} from '../constants/public-route.constants';
 import {UserRole} from '../enums/user-role.enum';
+import {AppException} from '../errors/app.exception';
+import {ErrorCode} from '../errors/error-code.enum';
 import {AuthenticatedRequest} from '../interfaces/authenticated-request.interface';
 import {JwtPayload} from '../interfaces/jwt-payload.interface';
 import {PrismaService} from '../modules/db/prisma.service';
@@ -33,20 +35,20 @@ export class JwtGuard implements CanActivate {
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
     const token = extractBearerToken(request);
     if (!token) {
-      throw new UnauthorizedException();
+      throw new AppException(ErrorCode.UNAUTHORIZED);
     }
     let payload: JwtPayload;
     try {
       payload = await this.jwt.verifyAsync<JwtPayload>(token);
     } catch {
-      throw new UnauthorizedException();
+      throw new AppException(ErrorCode.UNAUTHORIZED);
     }
     const user = await this.prisma.user.findUnique({
       where: {id: payload.sub},
       select: {id: true, role: true, companyId: true, isDeleted: true},
     });
     if (!user || user.isDeleted) {
-      throw new UnauthorizedException();
+      throw new AppException(ErrorCode.UNAUTHORIZED);
     }
     request.user = {sub: user.id, role: user.role as UserRole, companyId: user.companyId};
     return true;
