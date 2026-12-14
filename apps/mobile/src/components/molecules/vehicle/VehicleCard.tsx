@@ -1,15 +1,16 @@
+import {useTranslation} from 'react-i18next';
 import {StyleSheet, View} from 'react-native';
 
 import {AppText} from '@/components/atoms/AppText';
 import {Card} from '@/components/atoms/Card';
 import {Icon} from '@/components/atoms/Icon';
-import {FUEL_TYPE_LABELS} from '@/constants/FuelTypes';
 import {Radius, Spacing} from '@/constants/theme';
 import {useTheme} from '@/hooks/common/useTheme';
 import type {Vehicle} from '@/types/vehicle.types';
 import {formatMileage, vehicleTitle} from '@/utils/formatters';
 
 export function VehicleCard({vehicle, onPress}: {vehicle: Vehicle; onPress: () => void}) {
+  const {t} = useTranslation();
   const theme = useTheme();
   return (
     <Card onPress={onPress}>
@@ -26,13 +27,13 @@ export function VehicleCard({vehicle, onPress}: {vehicle: Vehicle; onPress: () =
             {/* ures kor = helyi valtozas, ami meg nincs a szerveren */}
             {vehicle.synced ? null : (
               <View
-                accessibilityLabel="Szinkronra vár"
+                accessibilityLabel={t('common.pendingSync')}
                 style={[styles.pendingDot, {borderColor: theme.secondary}]}
               />
             )}
           </View>
           <AppText variant="muted">
-            {[vehicle.licensePlate, vehicle.year, FUEL_TYPE_LABELS[vehicle.fuelType]]
+            {[vehicle.licensePlate, vehicle.year, t(`fuelType.${vehicle.fuelType}`)]
               .filter(Boolean)
               .join(' · ')}
           </AppText>

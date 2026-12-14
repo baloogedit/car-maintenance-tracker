@@ -1,3 +1,4 @@
+import {useTranslation} from 'react-i18next';
 import {Modal, Pressable, StyleSheet, View} from 'react-native';
 
 import {AppText} from '@/components/atoms/AppText';
@@ -9,6 +10,7 @@ import {useConfirmStore} from '@/store/useConfirmStore';
 // Sajat megerosito ablak (a rendszer Alert-je helyett), a tema szineivel.
 // A gyoker _layout-ban egyszer van kirajzolva; a confirmAction() (utils/confirm.ts) nyitja.
 export function ConfirmDialog() {
+  const {t} = useTranslation();
   const theme = useTheme();
   const request = useConfirmStore((state) => state.request);
   const answer = useConfirmStore((state) => state.answer);
@@ -27,7 +29,7 @@ export function ConfirmDialog() {
         {/* a hatterre koppintas is "Mege" */}
         <Pressable
           style={StyleSheet.absoluteFill}
-          accessibilityLabel="Bezárás"
+          accessibilityLabel={t('common.close')}
           onPress={() => answer(false)}
         />
         <View
@@ -42,7 +44,7 @@ export function ConfirmDialog() {
               variant="danger"
               onPress={() => answer(true)}
             />
-            <Button title="Mégse" variant="secondary" onPress={() => answer(false)} />
+            <Button title={t('common.cancel')} variant="secondary" onPress={() => answer(false)} />
           </View>
         </View>
       </View>

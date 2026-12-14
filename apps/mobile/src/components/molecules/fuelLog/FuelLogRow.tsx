@@ -1,8 +1,8 @@
+import {useTranslation} from 'react-i18next';
 import {Pressable, StyleSheet, View} from 'react-native';
 
 import {AppText} from '@/components/atoms/AppText';
 import {Badge} from '@/components/atoms/Badge';
-import {FUEL_LOG_TYPE_LABELS} from '@/constants/FuelTypes';
 import {Radius, Spacing} from '@/constants/theme';
 import {useTheme} from '@/hooks/common/useTheme';
 import type {FuelLog} from '@/types/fuelLog.types';
@@ -18,6 +18,7 @@ interface FuelLogRowProps {
 
 // Egy tankolas a jarmu adatlapjan: datum, km-allas, mennyiseg, osszeg.
 export function FuelLogRow({log, onPress, showFuelType}: FuelLogRowProps) {
+  const {t} = useTranslation();
   const theme = useTheme();
   return (
     <Pressable
@@ -29,19 +30,17 @@ export function FuelLogRow({log, onPress, showFuelType}: FuelLogRowProps) {
       <View style={styles.texts}>
         <View style={styles.titleRow}>
           <AppText style={styles.date}>{formatDate(log.date)}</AppText>
-          {showFuelType ? (
-            <Badge label={FUEL_LOG_TYPE_LABELS[log.fuelType]} tone="neutral" />
-          ) : null}
+          {showFuelType ? <Badge label={t(`fuelLogType.${log.fuelType}`)} tone="neutral" /> : null}
           {/* ures kor = helyi valtozas, ami meg nincs a szerveren */}
           {log.synced ? null : (
             <View
-              accessibilityLabel="Szinkronra vár"
+              accessibilityLabel={t('common.pendingSync')}
               style={[styles.pendingDot, {borderColor: theme.secondary}]}
             />
           )}
         </View>
         <AppText variant="muted">
-          {[formatMileage(log.mileage), log.fullTank ? null : 'nem tele tank']
+          {[formatMileage(log.mileage), log.fullTank ? null : t('fuelLog.notFull')]
             .filter(Boolean)
             .join(' · ')}
         </AppText>
