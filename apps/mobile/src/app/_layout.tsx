@@ -12,7 +12,7 @@ import {AuthInitializer} from '@/utils/providers/AuthInitializer';
 // Gyoker elrendezes. Az (auth) es az (app) csoport sajat _layout-ja iranyit at a
 // masikra a bejelentkezes allapota szerint (Redirect).
 export default function RootLayout() {
-  // a mentett nyelv (Profil > Nyelv) visszaallitasa; addig a magyar latszik
+  // a mentett nyelv (Profil > Nyelv) visszaallitasa; addig a telefon nyelve latszik
   useEffect(() => {
     void restoreLanguage();
   }, []);
