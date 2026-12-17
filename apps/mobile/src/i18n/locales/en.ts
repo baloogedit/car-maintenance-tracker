@@ -166,6 +166,7 @@ export const en: Translation<typeof hu> = {
     server: 'Server',
     appearance: 'Appearance',
     language: 'Language',
+    languageSystem: 'System',
   },
   theme: {
     system: 'System',

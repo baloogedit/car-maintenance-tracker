@@ -1,3 +1,4 @@
+import {getLocales} from 'expo-localization';
 import {createInstance} from 'i18next';
 import {initReactI18next, useTranslation} from 'react-i18next';
 
@@ -10,6 +11,7 @@ import {
   VEHICLE_MIN_YEAR,
   VIN_LENGTH,
 } from '@/constants/validation.constants';
+import {useLanguageStore} from '@/store/useLanguageStore';
 import {getSecureItem, setSecureItem} from '@/utils/storage/secureStorage';
 
 import {en} from './locales/en';
@@ -20,17 +22,34 @@ import {hu} from './locales/hu';
 export const LANGUAGES = ['hu', 'en'] as const;
 export type Language = (typeof LANGUAGES)[number];
 
+// A Profilban valaszthato beallitas: egy nyelv, vagy 'system' = a telefon nyelve.
+export type LanguageSetting = Language | 'system';
+
 // A szamok es datumok formazasa nyelvenkent (utils/formatters.ts).
 const LOCALES: Record<Language, string> = {hu: 'hu-HU', en: 'en-GB'};
 
 const LANGUAGE_KEY = 'language';
+
+function isLanguage(value: string | null): value is Language {
+  return value !== null && (LANGUAGES as readonly string[]).includes(value);
+}
+
+// A telefon nyelve, ha tamogatjuk; minden mas nyelvu telefonon (pl. roman) a
+// magyar, mert az az alapnyelv. A getLocales() a telefon nyelveit adja
+// fontossagi sorrendben, weben a bongeszoet.
+export function deviceLanguage(): Language {
+  const code = getLocales()[0]?.languageCode ?? null;
+  return isLanguage(code) ? code : 'hu';
+}
 
 // Sajat peldany (nem a globalis i18next): a react-i18next ezt kapja meg.
 const i18n = createInstance();
 
 void i18n.use(initReactI18next).init({
   resources: {hu: {translation: hu}, en: {translation: en}},
-  lng: 'hu',
+  // mar az elso kepernyo a telefon nyelven jelenik meg; a mentett kezi
+  // valasztast a restoreLanguage tolti vissza
+  lng: deviceLanguage(),
   fallbackLng: 'hu',
   interpolation: {
     escapeValue: false, // React Native nem HTML, nincs mit escape-elni
@@ -48,28 +67,33 @@ void i18n.use(initReactI18next).init({
 });
 
 export function currentLanguage(): Language {
-  return (LANGUAGES as readonly string[]).includes(i18n.language)
-    ? (i18n.language as Language)
-    : 'hu';
+  return isLanguage(i18n.language) ? i18n.language : 'hu';
 }
 
 export function currentLocale(): string {
   return LOCALES[currentLanguage()];
 }
 
-// Nyelvvaltas a Profil fulon: azonnal atvalt (a useTranslation-t hasznalo
-// komponensek ujrarajzolodnak), es elmentjuk a kovetkezo inditasra.
-export async function changeLanguage(language: Language): Promise<void> {
-  await i18n.changeLanguage(language);
-  await setSecureItem(LANGUAGE_KEY, language);
+async function applySetting(setting: LanguageSetting): Promise<void> {
+  useLanguageStore.getState().setSetting(setting);
+  const language = setting === 'system' ? deviceLanguage() : setting;
+  if (language !== i18n.language) {
+    await i18n.changeLanguage(language);
+  }
 }
 
-// Inditaskor a mentett nyelv visszaallitasa (a gyoker _layout hivja).
+// Nyelvvaltas a Profil fulon: azonnal atvalt (a useTranslation-t hasznalo
+// komponensek ujrarajzolodnak), es elmentjuk a kovetkezo inditasra.
+export async function changeLanguage(setting: LanguageSetting): Promise<void> {
+  await applySetting(setting);
+  await setSecureItem(LANGUAGE_KEY, setting);
+}
+
+// Inditaskor a mentett beallitas visszaallitasa (a gyoker _layout hivja). Ha
+// meg nincs mentve (vagy 'system'), a telefon nyelve marad.
 export async function restoreLanguage(): Promise<void> {
   const saved = await getSecureItem(LANGUAGE_KEY);
-  if (saved && (LANGUAGES as readonly string[]).includes(saved) && saved !== i18n.language) {
-    await i18n.changeLanguage(saved);
-  }
+  await applySetting(isLanguage(saved) ? saved : 'system');
 }
 
 // Kodbol jovo kulcs forditasa (pl. a zod hibauzenete 'validation.required', vagy

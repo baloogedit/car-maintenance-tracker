@@ -164,6 +164,7 @@ export const hu = {
     server: 'Szerver',
     appearance: 'Megjelenés',
     language: 'Nyelv',
+    languageSystem: 'Rendszer',
   },
   theme: {
     system: 'Rendszer',
