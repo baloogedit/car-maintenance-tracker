@@ -9,8 +9,8 @@ Diplomamunka projekt — mobil alkalmazás gépjárművek karbantartásának, ü
 | Adatbázis séma                  | kész    | 27 tábla (ebből 9 kódtábla), CHECK megszorítások, `totalCost` trigger, 4 view; a teljes tervezett modell benne |
 | Belépés, regisztráció           | kész    | JWT + rotált refresh token, jelszó tiltólista; mobilon offline indulás mentett munkamenettel                   |
 | Cégek és cégtagság              | kész    | csatlakozási kód, kilépés, taglista, szerepkörváltás, tag eltávolítása (backend + mobil Profil fül)            |
-| Járművek                        | kész    | backend CRUD + soft delete; mobilon lista (Céges / Saját), adatlap, új / szerkesztés, törlés                   |
-| Offline szinkron                | kész    | `/sync/push` és `/sync/pull`, mobilon SQLite + outbox; járművekre és tankolásokra                              |
+| Járművek                        | kész    | backend CRUD + soft delete (a törölt jármű VIN-je újra felvehető); mobilon lista, adatlap, űrlap, törlés       |
+| Offline szinkron                | kész    | `/sync/push`, `/sync/pull`, mobilon SQLite + outbox; napi takarítás (SyncMutation 30, tombstone 90 nap)        |
 | Többnyelvűség                   | kész    | magyar és angol felület (i18next), a telefon nyelvét követi; a backend hibakódot ad, a mobil fordítja          |
 | Tankolások                      | kész    | backend CRUD + szinkron; mobilon lista az adatlapon, űrlap; fogyasztás-számítás még nincs                      |
 | Karbantartás, predikció         | tervben | a táblák megvannak (`MaintenanceLog`, `MaintenanceOperation`, `MaintenancePrediction`)                         |
