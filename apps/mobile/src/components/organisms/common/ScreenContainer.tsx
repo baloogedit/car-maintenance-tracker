@@ -33,16 +33,20 @@ export function ScreenContainer({
   const headerHeight = useContext(HeaderHeightContext) ?? 0;
   return (
     <KeyboardAvoidingView
-      style={[styles.flex, {backgroundColor: theme.background}]}
+      // Fejlec nelkul (fulek) a felso biztonsagi sav a gorgetheto reszen KIVUL van: ha
+      // a ScrollView tartalmaba kerulne, gorgeteskor a tartalom becsuszna az allapotsor
+      // (ora, ertesitesi ikonok) ala, mert edge-to-edge Androidon az atlatszo.
+      style={[
+        styles.flex,
+        {backgroundColor: theme.background},
+        title ? {paddingTop: insets.top} : undefined,
+      ]}
       behavior="padding"
       keyboardVerticalOffset={headerHeight}
     >
       <ScrollView
         style={{backgroundColor: theme.background}}
-        contentContainerStyle={[
-          styles.content,
-          title ? {paddingTop: insets.top + Spacing.four} : undefined,
-        ]}
+        contentContainerStyle={styles.content}
         contentInsetAdjustmentBehavior={title ? 'never' : 'automatic'}
         keyboardShouldPersistTaps="handled"
         refreshControl={
