@@ -81,6 +81,26 @@ describe('Vehicles (e2e)', () => {
       .expect(409);
   });
 
+  it('a torolt jarmu VIN-je ujra felveheto, elo jarmunel nem', async () => {
+    const auth = bearer(accessToken);
+    const vin = `DEL${Date.now()}`.padEnd(17, '0').slice(0, 17);
+    const body = {make: 'Opel', currentMileage: 50000, model: 'Astra', year: 2016, vin};
+    const first = await request(app.getHttpServer())
+      .post(`${API}/vehicles`)
+      .set(auth)
+      .send(body)
+      .expect(201);
+    await request(app.getHttpServer())
+      .delete(`${API}/vehicles/${(first.body as VehicleBody).id}`)
+      .set(auth)
+      .expect(204);
+
+    // ugyanaz az auto ujra: a torolt sor mar nem foglalja a VIN-t
+    await request(app.getHttpServer()).post(`${API}/vehicles`).set(auth).send(body).expect(201);
+    // de ket elo jarmunek tovabbra sem lehet azonos VIN-je
+    await request(app.getHttpServer()).post(`${API}/vehicles`).set(auth).send(body).expect(409);
+  });
+
   it('idegen es hibas id -> 404', async () => {
     const foreign = await prisma.vehicle.findFirstOrThrow({
       where: {owner: {email: SEED_USERS.otherPrivate}},
