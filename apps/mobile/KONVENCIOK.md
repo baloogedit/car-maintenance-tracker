@@ -83,6 +83,7 @@ src/
 1. Útvonal fájl az `app/(app)/` alá (fül esetén az `app/(app)/(tabs)/` alá, és a `(tabs)/_layout.tsx`-ben egy új `Tabs.Screen`).
 2. A logika egy új `hooks/<téma>/use<X>.ts`-be (új témánál új almappa).
 3. A felület meglevő atomokból és molekulákból; ha új elem kell, az a megfelelő `components/` szint témamappájába kerül.
+4. A képernyő kerete mindig a `ScreenContainer`. Fejléc nélküli képernyőn (a füleken) a `title` propot kell megadni: ilyenkor a keret maga hagy helyet az állapotsornak (`useSafeAreaInsets().top`), a görgethető részen kívül, hogy görgetéskor se csússzon a tartalom az óra és az értesítések alá. Fejléces (stack) képernyőn a fejléc foglalja el ezt a helyet, ott nem kell `title`.
 
 ## Új bejegyzésfajta (szerviz, biztosítás ...)
 

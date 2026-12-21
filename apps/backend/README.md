@@ -17,3 +17,5 @@ Gyakori parancsok ebben a mappában:
 | `npx prisma generate`                | a Prisma kliens újragenerálása (`npm install` után is) |
 | `npm run seed` / `npm run seed:2`    | tesztadatok (a `seed` mindent töröl, a `seed:2` nem)   |
 | `npx prisma studio`                  | az adatbázis böngészése és szerkesztése                |
+
+Háttérfeladat: a `sync/cleanup/` naponta hajnali 3-kor törli a 30 napnál régebbi `SyncMutation` sorokat és a 90 napnál régebbi tombstone-okat (részletek a gyökér [`README.md`](../../README.md) „Szinkron takarítás” bekezdésében). A webes futtatáshoz a CORS a `.env` `CORS_ORIGINS` sorával állítható.

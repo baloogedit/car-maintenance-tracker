@@ -5,6 +5,7 @@ import {AppException} from '../errors/app.exception';
 import {ErrorCode} from '../errors/error-code.enum';
 import {collectMessages, toFieldErrors} from '../errors/validation-errors.util';
 import {PrismaExceptionFilter} from '../filters/prisma-exception.filter';
+import {parseCorsOrigins} from '../utils/cors-origins.util';
 
 export const API_PREFIX = 'api/v1';
 
@@ -12,6 +13,11 @@ export const API_PREFIX = 'api/v1';
 // alkalmazast lassa, mint ami elindul.
 export function configureApp(app: INestApplication) {
   app.setGlobalPrefix(API_PREFIX);
+
+  // CORS csak a bongeszoben futo apphoz (Expo web) kell: a telefon nem kuld Origin
+  // fejlecet, igy ott nem szamit. Az engedelyezett cimek: CORS_ORIGINS a .env-ben.
+  app.enableCors({origin: parseCorsOrigins(process.env.CORS_ORIGINS)});
+
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true, // ismeretlen mezo eldobva

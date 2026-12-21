@@ -3,6 +3,8 @@ import {
   buildPullPage,
   effectiveClientTime,
   incomingWins,
+  nextPurgedVersion,
+  retentionCutoff,
   StoredRow,
   syncScopeOf,
 } from './sync.policy';
@@ -102,6 +104,19 @@ describe('sync.policy', () => {
     it('ures oldalnal sem lep vissza a kurzor', () => {
       const page = buildPullPage([rows()], 10, 50n, 50n);
       expect(page.cursor).toBe(50n);
+    });
+  });
+
+  describe('takaritas', () => {
+    it('retentionCutoff: a megadott nappal korabbi idopont', () => {
+      expect(retentionCutoff(at('2026-12-31T03:00:00Z'), 30)).toEqual(at('2026-12-01T03:00:00Z'));
+    });
+
+    it('nextPurgedVersion: a legnagyobb torolt version, de sosem csokken', () => {
+      expect(nextPurgedVersion(null, [])).toBeNull();
+      expect(nextPurgedVersion(null, [5n, 9n, 7n])).toBe(9n);
+      expect(nextPurgedVersion(20n, [5n, 9n])).toBe(20n);
+      expect(nextPurgedVersion(20n, [])).toBe(20n);
     });
   });
 });

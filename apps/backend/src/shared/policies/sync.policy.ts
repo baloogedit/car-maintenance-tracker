@@ -79,3 +79,18 @@ export function buildPullPage<T extends VersionedRow>(
   const end = upper - 1n;
   return {rows, cursor: end > since ? end : since, hasMore};
 }
+
+// ---------- Takaritas ----------
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// Ennel regebbi sorok torolhetok (most - days nap).
+export function retentionCutoff(now: Date, days: number): Date {
+  return new Date(now.getTime() - days * DAY_MS);
+}
+
+// A takaritas utani purgedVersion: a mar elmentett es a most fizikailag torolt
+// sorok legnagyobb versionje. Ha nem torlodott semmi, marad a regi (null = nincs).
+// Csak nohet, kulonben egy regi kurzorral mar elvesztett torlest is deltakent adnank.
+export function nextPurgedVersion(current: bigint | null, purged: bigint[]): bigint | null {
+  return purged.reduce<bigint | null>((max, v) => (max === null || v > max ? v : max), current);
+}
