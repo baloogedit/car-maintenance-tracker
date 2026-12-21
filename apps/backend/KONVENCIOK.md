@@ -15,7 +15,7 @@ src/
 ├── fuel-log/                    tankolások: dto/input, dto/output, mapper/ (a /vehicles/:vehicleId/fuel-logs alatt)
 ├── health/                      GET /health
 ├── vehicle/                     járművek: dto/input, dto/output, mapper/, deletion/
-├── sync/                        offline szinkron: push/, pull/, handlers/ (táblánként egy handler)
+├── sync/                        offline szinkron: push/, pull/, handlers/ (táblánként egy handler), cleanup/ (napi takarítás)
 └── shared/                      több feature által használt elemek
     ├── shared.module.ts         globális modul: DbModule + AccessModule
     ├── bootstrap/               globális beállítások (main.ts és e2e tesztek közösen)
@@ -87,6 +87,7 @@ Csak azokat az almappákat kell létrehozni, amelyekre ténylegesen szükség va
 11. **Kommentek** magyarul, ékezet nélkül, és arról szólnak, _miért_ van valami így, nem arról, hogy mit csinál a kód.
 12. **Formázás és importsorrend:** a Prettier és az ESLint (`simple-import-sort`) dönt. Mentés előtt `npm run lint` és `npm run format`.
 13. **Egy szabály, két belépési pont.** Amit a REST végpont és a szinkron is ellenőriz (pl. mit lehet tankolni egy járműbe), az egyetlen tiszta függvény a `shared/policies/` alatt (`fuel-log.policy.ts`), és a service meg a szinkron handler is azt hívja. Így a két út nem térhet el egymástól.
+14. **Időzített feladat** a `@nestjs/schedule` `@Cron` dekorátorával, a feature saját service-ében (minta: `sync/cleanup/sync-cleanup.service.ts`). A munkát egy külön, paraméterezhető metódus végzi (`run(now)`), a `@Cron` metódus csak ezt hívja, így az e2e teszt hajnali 3 nélkül is meg tudja hívni.
 
 ## Új funkció hozzáadása (minta: a `fuel-log/` modul)
 
@@ -107,3 +108,4 @@ A táblafüggő szinkron kód a `sync/handlers/<x>/<x>-sync.handler.ts` fájlba 
 3. `sync/mapper/<x>-sync.mapper.ts` és `sync/handlers/<x>/`: a sor interfésze és a `SyncEntityHandler` megvalósítása (a `VehicleSyncHandler` a minta). A `checkInsert` adjon `DEFERRED`-et, ha a szülő még nincs a szerveren, és `REJECTED_STALE`-t, ha a szülő törölt.
 4. `SyncHandlerRegistry`: injektáld és vedd fel a listába; `SyncChangesDto`: új mező; `sync.module.ts`: új provider.
 5. A pull lekérdezés a szülő járművön keresztül szűrjön (`JOIN Vehicle v ... AND ${visibleVehiclesSql(user)}`).
+6. `sync/cleanup/sync-cleanup.service.ts`: a `purgeTombstones` a régi tombstone-okat táblánként, a gyereket a szülő előtt törli, és a törölt sorok `version`-jéből állítja a `purgedVersion`-t. Az új táblát itt is fel kell venni (a szülő jármű előtt).

@@ -11,6 +11,7 @@ Diplomamunka projekt — mobil alkalmazás gépjárművek karbantartásának, ü
 | Cégek és cégtagság              | kész    | csatlakozási kód, kilépés, taglista, szerepkörváltás, tag eltávolítása (backend + mobil Profil fül)            |
 | Járművek                        | kész    | backend CRUD + soft delete; mobilon lista (Céges / Saját), adatlap, új / szerkesztés, törlés                   |
 | Offline szinkron                | kész    | `/sync/push` és `/sync/pull`, mobilon SQLite + outbox; járművekre és tankolásokra                              |
+| Többnyelvűség                   | kész    | magyar és angol felület (i18next), a telefon nyelvét követi; a backend hibakódot ad, a mobil fordítja          |
 | Tankolások                      | kész    | backend CRUD + szinkron; mobilon lista az adatlapon, űrlap; fogyasztás-számítás még nincs                      |
 | Karbantartás, predikció         | tervben | a táblák megvannak (`MaintenanceLog`, `MaintenanceOperation`, `MaintenancePrediction`)                         |
 | Biztosítás, útadó (rovinieta)   | tervben | a táblák megvannak (`Insurance`, `VehicleTax`)                                                                 |
@@ -98,6 +99,7 @@ Az `apps/backend` alatt hozz létre egy `.env` fájlt az `apps/backend/.env.exam
 | `JWT_ACCESS_SECRET`      | hosszú, véletlen titkos kulcs az access token aláírásához |
 | `JWT_ACCESS_EXPIRES_IN`  | az access token élettartama, pl. `30m`                    |
 | `JWT_REFRESH_EXPIRES_IN` | a refresh token élettartama, pl. `60d`                    |
+| `CORS_ORIGINS`           | nem kötelező: a webes app címe(i) vesszővel elválasztva   |
 
 Titkos kulcs generálása:
 
@@ -106,6 +108,8 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
 A backend induláskor ellenőrzi a kötelező változókat, és ha valamelyik hiányzik, érthető hibával leáll.
+
+A `CORS_ORIGINS` csak akkor számít, ha az appot böngészőben futtatod (`npx expo start --web`, alapból `http://localhost:8081`). Ha üres, a backend bármely címről fogad kérést (fejlesztéshez kényelmes); a telefonos appnak nem kell, mert az nem küld `Origin` fejlécet.
 
 ## A mobil app futtatása
 
@@ -194,6 +198,10 @@ A backend elindítása után (`npm run dev:backend`):
 
 **Bemeneti szabályok:** a jelszó legalább 8 karakter, legfeljebb 72 bájt (ékezetes betűből kevesebb fér bele), és nem lehet gyakori jelszó (pl. `password`, `12345678`) vagy egyetlen ismételt karakter. Nincs kötelező nagybetű vagy szám (NIST SP 800-63B). Új járműnél a gyártó, a típus, az évjárat és a kilométeróra-állás kötelező. Tankolásnál a mennyiség és az összeg két tizedesjegyig adható meg, a mértékegység (liter vagy kWh) az üzemanyagból következik. Azt, hogy mit lehet tankolni, a jármű típusa határozza meg: az LPG-s autóba LPG vagy benzin, a sima hibridbe csak benzin, a plug-in hibridbe benzin vagy áram, a többibe a saját üzemanyaga (`shared/policies/fuel-log.policy.ts`). A korlátokat a backend (`shared/constants/`) és a mobil app (`constants/validation.constants.ts`) ugyanazokkal az értékekkel használja.
 
+**Hibaválaszok:** minden hiba azonos alakú: `{statusCode, code, message}`. A `code` stabil, gépi azonosító (pl. `VEHICLE_NOT_FOUND`, `VALUE_TAKEN`), a mobil app ebből választja ki a saját nyelvén a szöveget; a `message` csak fejlesztői segítség. Hibás bemenetnél a `code` `VALIDATION_FAILED`, és a `fields` lista mondja meg, melyik mező milyen szabályt sértett. A kódok listája: `apps/backend/src/shared/errors/error-code.enum.ts`.
+
+**Szinkron takarítás:** a backend naponta hajnali 3-kor (`@nestjs/schedule`) törli a 30 napnál régebbi `SyncMutation` sorokat és a 90 napnál régebben törölt sorokat (tombstone). Az a telefon, amelyik ennél régebben szinkronizált, a következő pullnál `410`-et kap, és magától teljes újraszinkront végez (a fel nem küldött változásai megmaradnak).
+
 **Jogosultságok röviden:** a magánszemély csak a saját járműveit látja. A céges felhasználók a cég összes járművét látják, és lehetnek saját magánjárműveik is (`isCompanyVehicle: false`), amiket a cég nem lát. A cégtag csak a saját bejegyzéseit (pl. tankolásait) szerkesztheti. A szerepkört és a cégtagságot a backend minden kérésnél az adatbázisból ellenőrzi.
 
 ## Tesztek
@@ -204,6 +212,8 @@ Az `apps/backend` mappában (Node 24.9+ szükséges):
 npm test            # egységtesztek
 npm run test:e2e    # végponttól végpontig tesztek a valódi adatbázison (előtte: npm run seed && npm run seed:2)
 ```
+
+Az e2e tesztek egymás után futnak (`--runInBand`), mert ugyanazt az adatbázist használják, és a takarítás tesztje átmenetileg a közös szinkron-állapotot (`purgedVersion`) is módosítja.
 
 ## Licenc
 
