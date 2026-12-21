@@ -19,4 +19,14 @@ describe('Health (e2e)', () => {
   it('GET /health publikus', () => {
     return request(app.getHttpServer()).get(`${API}/health`).expect(200, {status: 'ok'});
   });
+
+  it('CORS: a bongeszo elozetes (OPTIONS) kerese engedelyt kap', async () => {
+    const res = await request(app.getHttpServer())
+      .options(`${API}/vehicles`)
+      .set('Origin', 'http://localhost:8081')
+      .set('Access-Control-Request-Method', 'GET')
+      .set('Access-Control-Request-Headers', 'authorization')
+      .expect(204);
+    expect(res.headers['access-control-allow-origin']).toBe('http://localhost:8081');
+  });
 });
