@@ -18,7 +18,7 @@
     "test": "cross-env NODE_OPTIONS=\"--experimental-vm-modules --no-warnings=ExperimentalWarning\" jest",
     "test:watch": "cross-env NODE_OPTIONS=\"--experimental-vm-modules --no-warnings=ExperimentalWarning\" jest --watch",
     "test:cov": "cross-env NODE_OPTIONS=\"--experimental-vm-modules --no-warnings=ExperimentalWarning\" jest --coverage",
-    "test:e2e": "cross-env NODE_OPTIONS=\"--experimental-vm-modules --no-warnings=ExperimentalWarning\" jest --config ./test/jest-e2e.json",
+    "test:e2e": "cross-env NODE_OPTIONS=\"--experimental-vm-modules --no-warnings=ExperimentalWarning\" jest --config ./test/jest-e2e.json --runInBand",
     "seed": "ts-node prisma/seed.ts",
     "seed:2": "ts-node prisma/seed-2.ts"
   },
