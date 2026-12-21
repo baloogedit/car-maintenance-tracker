@@ -16,3 +16,10 @@ export const SYNC_ENTITY_ORDER: readonly SyncEntity[] = [SyncEntity.Vehicle, Syn
 // SyncState kulcs: a tombstone takaritas soran fizikailag torolt legnagyobb
 // version. Ennel regebbi since-ra a pull 410-et ad (teljes ujraszinkron).
 export const SYNC_STATE_PURGED_VERSION = 'purgedVersion';
+
+// Takaritas (sync/cleanup/): a SyncMutation sorok (idempotencia) ennyi nap utan
+// torlodnek; addig egy elveszett valasz utani ujrakuldes DUPLICATE-et kap. A
+// tombstone-ok (torolt sorok) ennyi nap utan fizikailag is torlodnek; az ennel
+// regebben szinkronizalt telefon teljes ujraszinkront kap (410).
+export const SYNC_MUTATION_RETENTION_DAYS = 30;
+export const SYNC_TOMBSTONE_RETENTION_DAYS = 90;
